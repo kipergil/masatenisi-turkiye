@@ -4,7 +4,9 @@ import { Crumbs, JsonLd, OutIcon, PhoneIcon, PinIcon, ShareIcon, SiteFooter, Sit
 import { LinkGrid, Sss } from "@/components/sss";
 import { catClass } from "@/components/kayit-list";
 import { LegacyScripts } from "@/components/legacy-scripts";
-import { type Kayit, getKayit, getKayitlar, tipSayim } from "@/lib/data";
+import { type Kayit, getKanallar, getKayit, getKayitlar, tipSayim } from "@/lib/data";
+import { PLATFORM_BY_KEY } from "@/lib/kanal";
+import { kursHref, kursVerir } from "@/lib/kurs";
 import { kayitParagraflari, kayitSss } from "@/lib/metin";
 import {
   breadcrumbJsonLd, de, faqJsonLd, seoTitle, hizmetListesi, hostOf, ilHref, ilceHref, kayitDescription, kayitHref, kayitJsonLd, mapsLink, mesafe,
@@ -62,7 +64,12 @@ export default async function KayitPage({ params }: Props) {
   if (!k) notFound();
   const t = tipOf(k);
   const url = abs(kayitHref(k));
-  const all = await getKayitlar();
+  const [all, kanalTum] = await Promise.all([getKayitlar(), getKanallar()]);
+  // Kayda ait kanal: Instagram ya da web adresi aynı olan veya adı birebir tutan kanallar.
+  const norm = (u: string) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+  const adNorm = (s: string) => s.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
+  const kendi = new Set([k.instagram, k.web].filter(Boolean).map(norm));
+  const kanallar = kanalTum.filter((x) => kendi.has(norm(x.url)) || adNorm(x.ad) === adNorm(k.ad)).filter((x) => !(x.platform === "instagram" && k.instagram && norm(x.url) === norm(k.instagram)));
   const ilList = all.filter((x) => x.ilSlug === k.ilSlug);
   const hasPin = k.lat != null && k.lng != null;
   const kesin = k.hassasiyet === "adres";
@@ -186,6 +193,7 @@ export default async function KayitPage({ params }: Props) {
                   <LinkGrid cat items={[
                     ...(k.ilce && ayniYer.length ? [{ href: ilceHref(k.ilSlug, k.ilceSlug), ad: `${k.ilce}: tüm kayıtlar`, n: ayniYer.length + 1 }] : []),
                     { href: ilHref(k.ilSlug), ad: `${k.il}: tüm kayıtlar`, n: ilList.length },
+                    ...(ilList.some(kursVerir) ? [{ href: kursHref(k.ilSlug), ad: `${k.il}: kurs ve özel ders`, n: ilList.filter(kursVerir).length }] : []),
                     ...tipSayim(ilList).filter((x) => x.tip.key !== k.tip).map((x) => ({ href: tipIlHref(x.tip, k.ilSlug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) })),
                   ]} />
                 </section>
@@ -201,6 +209,7 @@ export default async function KayitPage({ params }: Props) {
                     {k.web ? <div><dt>Web</dt><dd><a href={k.web} target="_blank" rel="noopener nofollow">{hostOf(k.web)}</a></dd></div> : null}
                     {email ? <div><dt>E-posta</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div> : null}
                     {k.instagram ? <div><dt>Instagram</dt><dd><a href={k.instagram} target="_blank" rel="noopener nofollow">@{k.instagram.replace(/\/$/, "").split("/").pop()}</a></dd></div> : null}
+                    {kanallar.map((x) => <div key={x.slug}><dt>{PLATFORM_BY_KEY.get(x.platform)?.ad ?? x.platform}</dt><dd><a href={x.url} target="_blank" rel="noopener nofollow">{x.kullaniciAdi || hostOf(x.url) || x.ad}</a></dd></div>)}
                     {diger.filter(([, v]) => v).map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}
                   </dl>
                   {hasPin ? (

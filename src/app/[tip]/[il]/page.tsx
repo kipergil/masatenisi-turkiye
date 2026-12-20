@@ -4,7 +4,7 @@ import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
 import { yerSss } from "@/lib/metin";
-import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
+import { breadcrumbJsonLd, de, kucukBas, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
 import { TIP_BY_SLUG, tipIndex } from "@/lib/tipler";
 
@@ -38,10 +38,12 @@ async function load(p: Props["params"]) {
   return { t, il: ilRow, ilList, list: ilList.filter((k) => k.tip === t.key) };
 }
 
-const baslik = (il: string, cogul: string) => `${il} ${cogul.replace(/^Masa/, "masa").replace(/^Özel/, "özel")}`;
+const baslik = (il: string, cogul: string) => `${il} ${kucukBas(cogul)}`;
 /** Arama sonucunda görünen başlık: koçlar için insanların aradığı "özel ders" ifadesi. */
 const seoBaslik = (il: string, t: { key: string; cogul: string }, n: number) =>
-  t.key === "koc" ? `${il} masa tenisi özel ders ve koçlar (${n})` : `${baslik(il, t.cogul)} (${n})`;
+  t.key === "koc" ? `${il} masa tenisi özel ders ve koçlar (${n})`
+  : t.key === "kamu_tesisi" ? `${il} ücretsiz ve belediye masa tenisi kursları (${n})`
+  : `${baslik(il, t.cogul)} (${n})`;
 /** 3'ten az kaydı olan tür + il sayfası, kaydın kendi sayfasının kopyası gibidir: ziyaretçiye açık, dizine kapalı. */
 export const INCE_SINIR = 3;
 

@@ -4,6 +4,7 @@ import { getIller, getKanallar, getKayitlar, getPages, tipSayim } from "@/lib/da
 import { PLATFORMLAR } from "@/lib/kanal";
 import { faqJsonLd, ilHref, listJsonLd, siteJsonLd, tipHref } from "@/lib/seo";
 import { BOLGELER, tipIndex } from "@/lib/tipler";
+import { kursHref, kursVerir } from "@/lib/kurs";
 
 const SSS = [
   {
@@ -32,6 +33,11 @@ export async function Home({ view }: { view: View }) {
   const ilSayi = new Map<string, number>();
   for (const k of all) ilSayi.set(k.ilSlug, (ilSayi.get(k.ilSlug) ?? 0) + 1);
   const rehber = pages.filter((p) => p.tur === "rehber");
+  const kurslar = all.filter(kursVerir);
+  const kursSayi = new Map<string, number>();
+  for (const k of kurslar) kursSayi.set(k.ilSlug, (kursSayi.get(k.ilSlug) ?? 0) + 1);
+  // Yalnızca dizinde olan (en az 3 kayıtlı) il kurs sayfaları, en kalabalık önce
+  const kursIller = iller.filter((i) => (kursSayi.get(i.slug) ?? 0) >= 3).sort((a, b) => kursSayi.get(b.slug)! - kursSayi.get(a.slug)!);
   return (
     <Feed
       view={view}
@@ -52,6 +58,11 @@ export async function Home({ view }: { view: View }) {
     >
       <h2>Türe göre keşfedin</h2>
       <LinkGrid cat items={sayim.map((x) => ({ href: tipHref(x.tip), ad: x.tip.cogul, n: x.n, c: tipIndex(x.tip.key) }))} />
+      <h2>Kurs ve özel ders</h2>
+      <LinkGrid items={[
+        { href: kursHref(), ad: "Türkiye'de masa tenisi kursları ve özel ders", n: kurslar.length },
+        ...kursIller.map((i) => ({ href: kursHref(i.slug), ad: `${i.ad} masa tenisi kursu`, n: kursSayi.get(i.slug) })),
+      ]} />
       <h2>İl il masa tenisi</h2>
       {BOLGELER.map((b) => (
         <div key={b}>

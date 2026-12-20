@@ -32,8 +32,8 @@ export const TIPLER: Tip[] = [
     schema: "Person",
   },
   {
-    key: "kamu_tesisi", slug: "kamu-tesisleri", ad: "Kamu tesisi", cogul: "Masa tenisi oynanan kamu tesisleri", kucuk: "kamu tesisi",
-    giris: "Belediyelerin, gençlik merkezlerinin ve Gençlik ve Spor İl Müdürlüklerinin masa tenisi oynanan salonları ve kursları. Genellikle ücretsiz ya da düşük ücretlidir; kayıt koşulları tesise göre değişir.",
+    key: "kamu_tesisi", slug: "kamu-tesisleri", ad: "Kamu tesisi", cogul: "Belediye ve ücretsiz masa tenisi kursları ve salonları", kucuk: "kamu tesisi",
+    giris: "Belediyelerin, gençlik merkezlerinin, halk eğitim merkezlerinin ve Gençlik ve Spor İl Müdürlüklerinin masa tenisi salonları ve kursları. Kurslar genellikle ücretsiz ya da düşük ücretlidir; kayıt dönemleri ve koşulları tesise göre değişir.",
     schema: "SportsActivityLocation",
   },
   {

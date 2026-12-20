@@ -70,16 +70,16 @@ export function KanalSayfa({ all, platform }: { all: Kanal[]; platform?: Platfor
           </div>
           <div className="filters">
             <div className="chips" role="group" aria-label="Platform">
-              <a className="chip" href="/kanallar" aria-pressed={!platform}><span>Hepsi</span><span className="count">{all.length}</span></a>
+              <a className="chip" href="/kanallar" aria-current={platform ? undefined : "page"}><span>Hepsi</span><span className="count">{all.length}</span></a>
               {PLATFORMLAR.map((p) => (
-                <a className={`chip p-${p.key}`} href={platformHref(p)} aria-pressed={platform?.key === p.key} key={p.key}>
+                <a className={`chip p-${p.key}`} href={platformHref(p)} aria-current={platform?.key === p.key ? "page" : undefined} key={p.key}>
                   <span className="dot" aria-hidden="true" /><span>{p.ad}</span><span className="count">{all.filter((k) => k.platform === p.key).length}</span>
                 </a>
               ))}
             </div>
             <div className="chips wrap-chips" role="group" aria-label="Kategori" id="kat-chips">
               {katlar.map(({ kat, list: l }) => (
-                <a className="chip" href={`#kat-${kat.key}`} data-kat={kat.key} aria-pressed="false" key={kat.key}><span>{kat.cogul}</span><span className="count">{l.length}</span></a>
+                <button type="button" className="chip" data-kat={kat.key} aria-pressed="false" key={kat.key}><span>{kat.cogul}</span><span className="count">{l.length}</span></button>
               ))}
             </div>
           </div>

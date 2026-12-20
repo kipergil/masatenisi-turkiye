@@ -21,6 +21,8 @@ export function de(ad: string): string {
   return `${ad}'${hard ? "t" : "d"}${back ? "a" : "e"}`;
 }
 export const buyuk = (s: string) => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
+/** Cümle içinde: "Masa tenisi kulüpleri" -> "masa tenisi kulüpleri"; "TMTF il temsilcilikleri" olduğu gibi kalır. */
+export const kucukBas = (s: string) => (/^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLocaleLowerCase("tr") + s.slice(1) : s);
 
 export function clip(text: string, max = 158): string {
   const t = text.replace(/\s+/g, " ").trim();
@@ -94,6 +96,15 @@ export function mesafe(a: { lat: number; lng: number }, b: { lat: number; lng: n
 }
 
 // ---------- yapılandırılmış veri ----------
+/** Ücret notlarındaki TL tutarlarından "300–1.750 TL" gibi bir aralık; tutar yoksa boş. */
+export function fiyatAraligi(ucret: string): string {
+  const n = [...ucret.matchAll(/(\d{1,3}(?:\.\d{3})+|\d+)\s*(?:TL|₺)/gi)].map((m) => Number(m[1]!.replace(/\./g, ""))).filter((x) => x > 0);
+  if (!n.length) return "";
+  const f = (x: number) => x.toLocaleString("tr-TR");
+  const lo = Math.min(...n), hi = Math.max(...n);
+  return lo === hi ? `${f(lo)} TL` : `${f(lo)}–${f(hi)} TL`;
+}
+
 export function kayitJsonLd(k: Kayit, pageUrl: string) {
   const t = tipOf(k);
   const address = {
@@ -103,7 +114,9 @@ export function kayitJsonLd(k: Kayit, pageUrl: string) {
     addressRegion: k.il,
     addressCountry: "TR",
   };
-  const sameAs = [k.web, k.instagram].filter(Boolean);
+  // Google puanı bilerek yok: başka bir sitenin değerlendirmesini kendi puanımız gibi işaretlemek kurallara aykırı.
+  const sameAs = [k.web, k.instagram, k.mapsUrl].filter(Boolean);
+  const fiyat = fiyatAraligi(k.ucret);
   const common = {
     "@context": "https://schema.org",
     name: k.ad,
@@ -120,12 +133,23 @@ export function kayitJsonLd(k: Kayit, pageUrl: string) {
       jobTitle: "Masa tenisi antrenörü",
       knowsAbout: "Masa tenisi",
       workLocation: { "@type": "Place", address },
+      makesOffer: {
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: "Masa tenisi özel dersi",
+          serviceType: "Masa tenisi antrenmanı",
+          areaServed: { "@type": "AdministrativeArea", name: k.ilce ? `${k.ilce}, ${k.il}` : k.il },
+        },
+        ...(fiyat ? { description: `Ücret: ${clip(k.ucret, 140)}` } : {}),
+      },
     };
   }
   return {
     ...common,
     "@type": t.schema,
     address,
+    ...(fiyat ? { priceRange: fiyat } : {}),
     ...(t.schema === "SportsClub" || t.schema === "SportsActivityLocation" || t.schema === "SportsOrganization" ? { sport: "Masa tenisi" } : {}),
     // Yalnızca adresten bulunan konumlar işaretlenir; il/ilçe merkezleri gerçek konum değildir.
     ...(k.hassasiyet === "adres" && k.lat != null && k.lng != null ? { geo: { "@type": "GeoCoordinates", latitude: k.lat, longitude: k.lng } } : {}),

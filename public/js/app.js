@@ -27,10 +27,15 @@
     sirala: "onerilen", view: root.dataset.view === "harita" ? "harita" : "liste", limit: PAGE, konum: null
   };
   var scope = { tip: state.tip, il: state.il, ilce: state.ilce };
+  // Kurs sayfaları (/masa-tenisi-kursu): yalnızca kurs ya da ders verenler. src/lib/kurs.ts ile aynı kural.
+  var KAPSAM = root.dataset.kapsam || "";
+  var KURS_PATH = "/masa-tenisi-kursu";
+  function kursVerir(k) { return k.tip === "koc" || k.etiketler.indexOf("kurs") >= 0 || k.etiketler.indexOf("ozel-ders") >= 0; }
 
   (function readURL() {
     var p = new URLSearchParams(location.search);
     state.q = p.get("q") || "";
+    if (KAPSAM && p.get("tur")) state.tip = p.get("tur");
     if (BOLGELER.indexOf(p.get("bolge")) >= 0) state.bolge = p.get("bolge");
     if (p.get("ilce") && state.il) state.ilce = p.get("ilce");
     if (p.get("etiket")) state.etiket = p.get("etiket").split(",").filter(function (e) { return ETIKETLER.some(function (x) { return x[0] === e; }); });
@@ -41,6 +46,7 @@
   })();
 
   function basePath() {
+    if (KAPSAM) return KURS_PATH + (state.il ? "/" + state.il : "");
     var t = state.tip ? TIP[state.tip].slug : "";
     if (t && state.il) return "/" + t + "/" + state.il;
     if (t) return "/" + t;
@@ -53,7 +59,8 @@
     var path = basePath();
     if (state.q) p.set("q", state.q);
     if (state.bolge && !state.il) p.set("bolge", state.bolge);
-    if (state.ilce && state.tip) p.set("ilce", state.ilce);
+    if (KAPSAM && state.tip) p.set("tur", state.tip);
+    if (state.ilce && (state.tip || KAPSAM)) p.set("ilce", state.ilce);
     if (state.etiket.length) p.set("etiket", state.etiket.join(","));
     if (state.tel) p.set("tel", "1");
     if (state.adres) p.set("adres", "1");
@@ -80,6 +87,7 @@
     var etiket = o.etiket || state.etiket;
     var words = fold(state.q).split(/\s+/).filter(Boolean);
     return ALL.filter(function (k) {
+      if (KAPSAM && !kursVerir(k)) return false;
       if (tip && k.tip !== tip) return false;
       if (il && k.ilSlug !== il) return false;
       if (il && ilce && k.ilceSlug !== ilce) return false;
@@ -113,6 +121,8 @@
   }
   function ilAd(slug) { for (var i = 0; i < ALL.length; i++) if (ALL[i].ilSlug === slug) return ALL[i].il; return slug; }
   function ilceAd(il, slug) { for (var i = 0; i < ALL.length; i++) if (ALL[i].ilSlug === il && ALL[i].ilceSlug === slug) return ALL[i].ilce; return slug; }
+  /** "Masa tenisi kulüpleri" -> "masa tenisi kulüpleri"; "TMTF il temsilcilikleri" olduğu gibi kalır. */
+  function kucukBas(s) { return /^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLocaleLowerCase("tr") + s.slice(1) : s; }
   function plural(n, w) { return n + " " + w; }
 
   // ---------- filtreler ----------
@@ -134,7 +144,7 @@
     var h = '<div class="chips" role="group" aria-label="Tür">';
     TIPLER.forEach(function (t, i) {
       var n = tipBase.filter(function (k) { return k.tip === t.key; }).length;
-      var href = state.il ? "/" + t.slug + "/" + state.il : "/" + t.slug;
+      var href = KAPSAM ? basePath() + "?tur=" + t.key : state.il ? "/" + t.slug + "/" + state.il : "/" + t.slug;
       h += chip('href="' + href + '" data-tip="' + t.key + '"', t.ad, n, state.tip === t.key, "cat cat-" + i, '<span class="dot" aria-hidden="true"></span>');
     });
     h += '</div>';
@@ -192,9 +202,11 @@
   function headingText() {
     var where = state.il ? (state.ilce ? ilceAd(state.il, state.ilce) + ", " : "") + ilAd(state.il) : state.bolge ? state.bolge + " Bölgesi" : "";
     var t;
-    if (state.tip) {
+    if (KAPSAM) {
+      t = (where ? where + " masa tenisi kursları ve özel ders" : "Türkiye'de masa tenisi kursları ve özel ders") + (state.tip ? ": " + TIP[state.tip].cogul.toLocaleLowerCase("tr") : "");
+    } else if (state.tip) {
       var cogul = TIP[state.tip].cogul;
-      t = where ? where + " " + cogul.replace(/^Masa/, "masa").replace(/^Özel/, "özel") : cogul;
+      t = where ? where + " " + kucukBas(cogul) : cogul;
     } else {
       t = where ? (state.bolge && !state.il ? where + "'nde masa tenisi" : C.de(where) + " masa tenisi") : "Türkiye'de masa tenisi: tüm kayıtlar";
     }
@@ -223,6 +235,8 @@
     if (changed || state.q) document.title = t + " · Masa Tenisi Türkiye";
     var info = document.getElementById("scope-info");
     if (info) info.hidden = changed;
+    var intro = document.getElementById("scope-intro");
+    if (intro) intro.hidden = changed;
   }
 
   // ---------- liste ----------
@@ -380,7 +394,7 @@
     renderFilters();
     renderHeading(list);
     document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.view === state.view)); });
-    document.querySelectorAll(".menu [data-nav]").forEach(function (a) {
+    if (!KAPSAM) document.querySelectorAll(".menu [data-nav]").forEach(function (a) {
       var on = (a.dataset.nav === "harita" && state.view === "harita") || (a.dataset.nav === "liste" && state.view === "liste" && !scope.tip && !scope.il);
       if (a.dataset.nav === "harita" || a.dataset.nav === "liste") { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
     });
@@ -418,7 +432,7 @@
       if (!t) return;
       var mod = ev.metaKey || ev.ctrlKey || ev.shiftKey;
       if (t.dataset.view) { change(function () { state.view = t.dataset.view; }); return; }
-      if ((t.dataset.nav === "harita" || t.dataset.nav === "liste") && !mod) {
+      if ((t.dataset.nav === "harita" || t.dataset.nav === "liste") && !mod && !KAPSAM) {
         ev.preventDefault();
         change(function () { state.view = t.dataset.nav; if (t.dataset.nav === "liste") resetAll(); });
         toResults(); return;

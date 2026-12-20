@@ -69,7 +69,7 @@ export function SiteFooter({ children }: { children?: React.ReactNode }) {
         <p>
           {TIPLER.map((t, i) => <span key={t.key}>{i ? " · " : ""}<a href={`/${t.slug}`}>{t.cogul}</a></span>)}
         </p>
-        <p><a href="/iller">İl il masa tenisi</a> · <a href="/kanallar">YouTube, Instagram ve siteler</a> · <a href="/rehber">Masa tenisi rehberi</a> · <a href="/hakkinda">Hakkında ve veri kaynakları</a></p>
+        <p><a href="/masa-tenisi-kursu">Masa tenisi kursları ve özel ders</a> · <a href="/iller">İl il masa tenisi</a> · <a href="/kanallar">YouTube, Instagram ve siteler</a> · <a href="/rehber">Masa tenisi rehberi</a> · <a href="/hakkinda">Hakkında ve veri kaynakları</a></p>
       </div>
     </footer>
   );

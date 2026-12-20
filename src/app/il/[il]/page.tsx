@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
-import { getIller, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
+import { getIller, getKanallar, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
+import { kursHref, kursVerir } from "@/lib/kurs";
+import { PLATFORM_BY_KEY } from "@/lib/kanal";
 import { ilGiris, turOzeti, yerSss } from "@/lib/metin";
 import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd, tipIlHref } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
@@ -19,10 +21,12 @@ type Props = { params: Promise<{ il: string }> };
 
 async function load(p: Props["params"]) {
   const { il } = await p;
-  const [all, iller] = await Promise.all([getKayitlar(), getIller()]);
+  const [all, iller, kanallar] = await Promise.all([getKayitlar(), getIller(), getKanallar()]);
   const ilRow = iller.find((i) => i.slug === il);
   if (!ilRow) return null;
-  return { il: ilRow, iller, list: all.filter((k) => k.ilSlug === il) };
+  const sayi = new Map<string, number>();
+  for (const k of all) sayi.set(k.ilSlug, (sayi.get(k.ilSlug) ?? 0) + 1);
+  return { il: ilRow, iller, sayi, list: all.filter((k) => k.ilSlug === il), kanallar: kanallar.filter((k) => k.ilSlug === il) };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -40,7 +44,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function IlPage({ params }: Props) {
   const d = await load(params);
   if (!d) notFound();
-  const { il, iller, list } = d;
+  const { il, iller, list, sayi, kanallar } = d;
+  const kurs = list.filter(kursVerir).length;
+  // Komşuluk verisi yok; il merkezleri arasındaki kuş uçuşu uzaklık yeterince iyi bir yaklaşım.
+  const yakin = il.lat == null ? [] : iller
+    .filter((i) => i.slug !== il.slug && i.lat != null && i.lng != null)
+    .map((i) => ({ i, km: Math.hypot((i.lat! - il.lat!) * 111, (i.lng! - il.lng!) * 85) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 8);
   const ilceler = ilceSayim(list);
   const ilcesiz = list.filter((k) => !k.ilce).length;
   const sss = yerSss(il.ad, list);
@@ -63,6 +74,9 @@ export default async function IlPage({ params }: Props) {
     >
       <h2>{de(il.ad)} türe göre</h2>
       <LinkGrid cat items={tipSayim(list).map((x) => ({ href: tipIlHref(x.tip, il.slug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) }))} />
+      {kurs ? (
+        <p className="detail-note"><a href={kursHref(il.slug)}>{il.ad} masa tenisi kursu ve özel ders</a>: kurs, grup dersi ya da özel ders veren {kurs} kayıt tek sayfada.</p>
+      ) : null}
       {ilceler.length ? (
         <>
           <h2>{il.ad} ilçeleri</h2>
@@ -71,6 +85,22 @@ export default async function IlPage({ params }: Props) {
         </>
       ) : <p className="detail-note">Bu ildeki kayıtların ilçesi kaynaklarda belirtilmemiş.</p>}
       <Sss items={sss} baslik={`${il.ad} masa tenisi: sık sorulan sorular`} />
+      {kanallar.length ? (
+        <>
+          <h2>{il.ad} masa tenisi kanalları ve hesapları</h2>
+          <ul className="link-grid">
+            {kanallar.map((k) => (
+              <li key={k.slug}><a href={k.url} target="_blank" rel="noopener nofollow"><span>{k.ad}</span><span className="count">{PLATFORM_BY_KEY.get(k.platform)?.ad ?? k.platform}</span></a></li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {yakin.length ? (
+        <>
+          <h2>{il.ad} yakınındaki iller</h2>
+          <LinkGrid items={yakin.map(({ i }) => ({ href: ilHref(i.slug), ad: i.ad, n: sayi.get(i.slug) ?? 0 }))} />
+        </>
+      ) : null}
       <h2>{il.bolge} Bölgesi&apos;ndeki diğer iller</h2>
       <LinkGrid items={iller.filter((i) => i.bolge === il.bolge && i.slug !== il.slug).map((i) => ({ href: ilHref(i.slug), ad: i.ad }))} />
     </Feed>

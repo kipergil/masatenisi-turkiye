@@ -2,6 +2,7 @@ import { Crumbs, JsonLd, type NavKey, SiteFooter, SiteNav } from "@/components/c
 import { KayitList } from "@/components/kayit-list";
 import { LegacyScripts } from "@/components/legacy-scripts";
 import type { Kayit } from "@/lib/data";
+import { kursHref } from "@/lib/kurs";
 import { TIPLER, tipIndex } from "@/lib/tipler";
 
 export type View = "liste" | "harita";
@@ -9,7 +10,7 @@ export type View = "liste" | "harita";
 export interface FeedProps {
   view: View;
   /** Sayfanın sabit kapsamı; tarayıcıdaki filtreler buradan başlar. */
-  scope?: { tip?: string; il?: string; ilce?: string };
+  scope?: { tip?: string; il?: string; ilce?: string; kapsam?: "kurs" };
   nav: NavKey;
   h1: React.ReactNode;
   lead: string;
@@ -83,7 +84,7 @@ export function Feed(p: FeedProps) {
             {/* app.js bunu sayılı filtrelerle değiştirir; o zamana kadar tür sayfalarına düz bağlantılar */}
             <div className="chips" role="group" aria-label="Tür">
               {TIPLER.map((t) => (
-                <a className={`chip cat cat-${tipIndex(t.key)}`} href={scope.il ? `/${t.slug}/${scope.il}` : `/${t.slug}`} aria-pressed={scope.tip === t.key} key={t.key}>
+                <a className={`chip cat cat-${tipIndex(t.key)}`} href={scope.kapsam ? `${kursHref(scope.il)}?tur=${t.key}` : scope.il ? `/${t.slug}/${scope.il}` : `/${t.slug}`} aria-current={scope.tip === t.key ? "page" : undefined} key={t.key}>
                   <span className="dot" aria-hidden="true" /><span>{t.ad}</span>
                 </a>
               ))}
@@ -92,9 +93,9 @@ export function Feed(p: FeedProps) {
         </div>
       </div>
 
-      <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""}>
+      <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""}>
         <div className="wrap">
-          {p.intro ? <div className="intro">{p.intro}</div> : null}
+          {p.intro ? <div className="intro" id="scope-intro">{p.intro}</div> : null}
           <div className="results-head">
             <h2 id="heading" aria-live="polite">{p.heading}</h2>
             <p className="results-sub" id="subheading">{p.subheading}</p>
