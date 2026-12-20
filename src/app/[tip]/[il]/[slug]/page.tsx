@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Crumbs, JsonLd, LEAFLET, OutIcon, PhoneIcon, PinIcon, ShareIcon, SiteFooter, SiteNav, StarIcon } from "@/components/chrome";
+import { Crumbs, JsonLd, OutIcon, PhoneIcon, PinIcon, ShareIcon, SiteFooter, SiteNav, StarIcon } from "@/components/chrome";
+import { LinkGrid, Sss } from "@/components/sss";
 import { catClass } from "@/components/kayit-list";
 import { LegacyScripts } from "@/components/legacy-scripts";
-import { type Kayit, getKayit, getKayitlar } from "@/lib/data";
+import { type Kayit, getKayit, getKayitlar, tipSayim } from "@/lib/data";
+import { kayitParagraflari, kayitSss } from "@/lib/metin";
 import {
-  breadcrumbJsonLd, clip, de, hizmetListesi, hostOf, ilHref, ilceHref, kayitDescription, kayitHref, kayitJsonLd, mapsLink, mesafe,
+  breadcrumbJsonLd, de, faqJsonLd, seoTitle, hizmetListesi, hostOf, ilHref, ilceHref, kayitDescription, kayitHref, kayitJsonLd, mapsLink, mesafe,
   telHref, tipHref, tipIlHref, tipOf, yerText,
 } from "@/lib/seo";
 import { OG, OG_IMAGE, abs } from "@/lib/site";
-import { ETIKET_AD, TIP_BY_SLUG } from "@/lib/tipler";
+import { ETIKET_AD, TIP_BY_SLUG, tipIndex } from "@/lib/tipler";
 
 export const revalidate = 900;
 export const dynamicParams = true; // sonradan eklenen kayıtlar ilk ziyarette çizilir
@@ -31,7 +33,7 @@ async function load(p: Props["params"]): Promise<Kayit | null> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const k = await load(params);
   if (!k) return { title: "Kayıt bulunamadı", robots: { index: false } };
-  const title = clip(`${k.ad} · ${yerText(k)}`, 70);
+  const title = seoTitle(`${k.ad} – ${yerText(k)}`);
   const description = kayitDescription(k);
   return {
     title,
@@ -48,17 +50,29 @@ const HASSASIYET: Record<string, string> = {
   il: "Bu kaydın adresi ve ilçesi bilinmiyor; daire il merkezini gösterir.",
 };
 
+const tarih = (iso: string | null) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+};
+const parcala = (s: string) => s.split(";").map((x) => x.trim()).filter(Boolean).map((x) => x.charAt(0).toLocaleUpperCase("tr") + x.slice(1));
+
 export default async function KayitPage({ params }: Props) {
   const k = await load(params);
   if (!k) notFound();
   const t = tipOf(k);
   const url = abs(kayitHref(k));
   const all = await getKayitlar();
+  const ilList = all.filter((x) => x.ilSlug === k.ilSlug);
   const hasPin = k.lat != null && k.lng != null;
   const kesin = k.hassasiyet === "adres";
   const tel = telHref(k.telefon);
-  const hizmetler = hizmetListesi(k);
-  const ayniYer = all.filter((x) => x.slug !== k.slug && x.ilSlug === k.ilSlug && (!k.ilceSlug || x.ilceSlug === k.ilceSlug));
+  const telefonlar = parcala(k.telefon);
+  const email = k.email && /^[^\s;,]+@[^\s;,]+$/.test(k.email) ? k.email : "";
+  const paragraflar = kayitParagraflari(k, t.ad, yerText(k));
+  const sss = kayitSss(k);
+  const ucretler = k.ucret ? parcala(k.ucret) : [];
+  const ayniYer = ilList.filter((x) => x.slug !== k.slug && (!k.ilceSlug || x.ilceSlug === k.ilceSlug));
   const yakin = kesin
     ? all
         .filter((x) => x.slug !== k.slug && x.hassasiyet === "adres" && x.lat != null && x.lng != null)
@@ -67,20 +81,11 @@ export default async function KayitPage({ params }: Props) {
         .sort((a, b) => a.km - b.km)
         .slice(0, 6)
     : [];
-  const ayniTur = all.filter((x) => x.slug !== k.slug && x.tip === k.tip && x.ilSlug === k.ilSlug).slice(0, 6);
-  const facts: [string, React.ReactNode][] = [
+  const ayniTur = ilList.filter((x) => x.slug !== k.slug && x.tip === k.tip).slice(0, 6);
+  const diger: [string, React.ReactNode][] = [
     ["Tür", <a href={tipHref(t)} key="t">{t.ad}</a>],
     ["İl / ilçe", <><a href={ilHref(k.ilSlug)}>{k.il}</a>{k.ilce ? <> / <a href={ilceHref(k.ilSlug, k.ilceSlug)}>{k.ilce}</a></> : " (ilçe bilinmiyor)"}</>],
-    ["Adres", k.adres],
-    ["Telefon", tel ? <a href={tel}>{k.telefon}</a> : k.telefon],
-    ["E-posta", k.email && /^[^\s;,]+@[^\s;,]+$/.test(k.email) ? <a href={`mailto:${k.email}`}>{k.email}</a> : k.email],
-    ["Web", k.web ? <a href={k.web} target="_blank" rel="noopener nofollow">{hostOf(k.web)}</a> : ""],
-    ["Instagram", k.instagram ? <a href={k.instagram} target="_blank" rel="noopener nofollow">@{k.instagram.replace(/\/$/, "").split("/").pop()}</a> : ""],
-    ["Çalışma saatleri", k.saatler],
-    [k.tip === "federasyon" ? "Yetkili" : "Antrenörler", k.kocAdlari],
-    ["Ücret", k.ucret],
     ["Yaş / seviye", k.yasSeviye],
-    ["Google puanı", k.puan != null ? <><StarIcon /> {String(k.puan).replace(".", ",")}{k.yorum != null ? ` (${k.yorum} yorum)` : ""}</> : ""],
     ["Bölge", k.bolge],
   ];
   const crumbs = [
@@ -89,7 +94,7 @@ export default async function KayitPage({ params }: Props) {
 
   return (
     <>
-      <JsonLd data={[kayitJsonLd(k, url), breadcrumbJsonLd(crumbs)]} />
+      <JsonLd data={[kayitJsonLd(k, url), breadcrumbJsonLd(crumbs), ...(sss.length ? [faqJsonLd(sss)] : [])]} />
       <a className="skip-link" href="#content">Kayda geç</a>
       <header className="site-header"><SiteNav active={null} /></header>
 
@@ -105,107 +110,124 @@ export default async function KayitPage({ params }: Props) {
                 <span className="tag">{t.ad}</span>
               </div>
               <h1 className="detail-title">{k.ad}</h1>
-              {k.adres ? <p className="detail-place"><span>{k.adres}</span></p> : null}
-              {k.saatler ? <p className="detail-when">{k.saatler}</p> : null}
+              {k.puan != null ? (
+                <p className="detail-rating">
+                  <StarIcon /> Google Haritalar&apos;da {String(k.puan).replace(".", ",")} puan{k.yorum != null ? `, ${k.yorum} yorum` : ""}
+                  {k.mapsUrl ? <> · <a href={k.mapsUrl} target="_blank" rel="noopener nofollow">Yorumları Google&apos;da oku</a></> : null}
+                </p>
+              ) : null}
             </header>
 
             <div className="detail-actions">
-              {tel ? <a className="btn primary" style={{ marginLeft: 0 }} href={tel}><PhoneIcon /><span>{k.telefon.split(/[;,]/)[0]!.trim()}</span></a> : null}
-              <a className="btn" href={mapsLink(k)} target="_blank" rel="noopener nofollow"><PinIcon /><span>{kesin || k.mapsUrl ? "Yol tarifi" : "Google Haritalar'da ara"}</span></a>
+              {tel ? <a className="btn primary" style={{ marginLeft: 0 }} href={tel}><PhoneIcon /><span>Ara: {telefonlar[0]}</span></a> : null}
+              <a className="btn" href={mapsLink(k)} target="_blank" rel="noopener nofollow"><PinIcon /><span>{kesin || k.mapsUrl ? "Yol tarifi" : "Haritada ara"}</span></a>
+              {k.web ? <a className="btn" href={k.web} target="_blank" rel="noopener nofollow"><OutIcon /><span>Web sitesi</span></a> : null}
+              {email ? <a className="btn" href={`mailto:${email}`}><span>E-posta</span></a> : null}
+              {k.instagram ? <a className="btn" href={k.instagram} target="_blank" rel="noopener nofollow"><span>Instagram</span></a> : null}
               <button type="button" className="btn" id="share"><ShareIcon /><span>Paylaş</span></button>
               <span className="share-status" id="share-status" role="status" />
             </div>
 
-            <div className="detail-grid">
-              <section className="detail-section" aria-labelledby="about-h">
-                <h2 id="about-h">Hakkında</h2>
-                <p className="detail-summary">
-                  {k.ad}, {de(yerText(k))} {k.tip === "koc" ? "masa tenisi dersi veren bir koç" : `bulunan bir ${t.ad.toLocaleLowerCase("tr")}`} olarak kayıtlı.
-                  {hizmetler.length ? ` Öne çıkan hizmetler: ${hizmetler.slice(0, 6).join(", ")}.` : ""}
-                </p>
-                {k.etiketler.length ? (
-                  <ul className="tag-list" style={{ marginTop: 12 }} aria-label="Hizmet etiketleri">
-                    {k.etiketler.map((e) => <li key={e}><a href={`${tipIlHref(t, k.ilSlug)}?etiket=${e}`}>{ETIKET_AD.get(e) ?? e}</a></li>)}
-                  </ul>
-                ) : null}
-                {k.notlar ? (
-                  <>
-                    <h2 style={{ marginTop: 22 }}>Notlar</h2>
-                    <p className="detail-summary">{k.notlar}</p>
-                  </>
-                ) : null}
-              </section>
-              <section className="detail-section" aria-labelledby="facts-h">
-                <h2 id="facts-h">Bilgiler</h2>
-                <dl className="detail-facts">
-                  {facts.filter(([, v]) => v).map(([l, v]) => (
-                    <div className="fact" key={l}><dt>{l}</dt><dd>{v}</dd></div>
-                  ))}
-                </dl>
-              </section>
-            </div>
+            <div className="detail-layout">
+              <div className="detail-main">
+                <section className="detail-section" aria-labelledby="about-h">
+                  <h2 id="about-h">Hakkında</h2>
+                  {paragraflar.map((p, i) => <p className="detail-summary" key={i}>{p}</p>)}
+                  {k.etiketler.length ? (
+                    <ul className="tag-list" style={{ marginTop: 12 }} aria-label="Hizmet etiketleri">
+                      {k.etiketler.map((e) => <li key={e}><a href={`${tipIlHref(t, k.ilSlug)}?etiket=${e}`}>{ETIKET_AD.get(e) ?? e}</a></li>)}
+                    </ul>
+                  ) : null}
+                  {k.notlar ? <p className="detail-note">Not: {k.notlar}</p> : null}
+                </section>
 
-            {k.kaynakUrl ? (
-              <div className="detail-cta">
-                <a className="cta-original" href={k.kaynakUrl} target="_blank" rel="noopener nofollow">
-                  <span className="cta-main">Kaynağı aç<OutIcon /></span>
-                  <span className="cta-host">{hostOf(k.kaynakUrl)}</span>
-                </a>
-                <p className="cta-note">Bu kayıttaki bilgiler bu sayfadan derlendi. Gitmeden ya da kayıt olmadan önce güncel halini oradan doğrulayın.</p>
+                {ucretler.length ? (
+                  <section className="detail-section" aria-labelledby="price-h">
+                    <h2 id="price-h">Ücretler</h2>
+                    <ul className="price-list">{ucretler.map((u) => <li key={u}>{u}</li>)}</ul>
+                    <p className="detail-note">Ücretler kaynaktan derlendiği tarihe aittir; güncelini yerden teyit edin.</p>
+                  </section>
+                ) : null}
+
+                {sss.length ? (
+                  <section className="detail-section">
+                    <Sss items={sss} baslik="Sık sorulanlar" />
+                  </section>
+                ) : null}
+
+                {yakin.length ? (
+                  <section className="detail-section" aria-labelledby="near-h">
+                    <h2 id="near-h">Yakınındaki yerler</h2>
+                    <ul className="more-list">
+                      {yakin.map(({ x, km }) => (
+                        <li className={catClass(x)} key={x.slug}>
+                          <a href={kayitHref(x)}>{x.ad}</a>
+                          <span>{tipOf(x).ad} · {String(km < 10 ? km.toFixed(1) : Math.round(km)).replace(".", ",")} km</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+
+                {ayniTur.length ? (
+                  <section className="detail-section" aria-labelledby="same-h">
+                    <h2 id="same-h">{k.il} ilindeki diğer {t.kucuk} kayıtları</h2>
+                    <ul className="more-list">
+                      {ayniTur.map((x) => (
+                        <li className={catClass(x)} key={x.slug}><a href={kayitHref(x)}>{x.ad}</a><span>{yerText(x)}</span></li>
+                      ))}
+                      <li className="more-all"><a href={tipIlHref(t, k.ilSlug)}>{k.il}: tüm {t.kucuk} kayıtları</a></li>
+                    </ul>
+                  </section>
+                ) : null}
+
+                <section className="detail-section" aria-labelledby="area-h">
+                  <h2 id="area-h">{de(k.il)} başka ne var?</h2>
+                  <LinkGrid cat items={[
+                    ...(k.ilce && ayniYer.length ? [{ href: ilceHref(k.ilSlug, k.ilceSlug), ad: `${k.ilce}: tüm kayıtlar`, n: ayniYer.length + 1 }] : []),
+                    { href: ilHref(k.ilSlug), ad: `${k.il}: tüm kayıtlar`, n: ilList.length },
+                    ...tipSayim(ilList).filter((x) => x.tip.key !== k.tip).map((x) => ({ href: tipIlHref(x.tip, k.ilSlug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) })),
+                  ]} />
+                </section>
               </div>
-            ) : null}
 
-            <section className="detail-section" aria-labelledby="where-h">
-              <h2 id="where-h">Konum</h2>
-              {hasPin ? (
-                <>
-                  <div id="detail-map" role="region" aria-label="Konum haritası" data-lat={k.lat!} data-lng={k.lng!} data-hassasiyet={k.hassasiyet ?? "il"} data-cat={catClass(k).slice(4)} data-title={k.ad} />
-                  {!kesin ? <p className="detail-note">{HASSASIYET[k.hassasiyet ?? "il"]}</p> : null}
-                </>
-              ) : <p className="muted">Bu kaydın konumu bilinmiyor.</p>}
-            </section>
-
-            {yakin.length ? (
-              <section className="detail-section" aria-labelledby="near-h">
-                <h2 id="near-h">Yakınındaki kayıtlar</h2>
-                <ul className="more-list">
-                  {yakin.map(({ x, km }) => (
-                    <li className={catClass(x)} key={x.slug}>
-                      <a href={kayitHref(x)}>{x.ad}</a>
-                      <span>{tipOf(x).ad} · {String(km < 10 ? km.toFixed(1) : Math.round(km)).replace(".", ",")} km</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {ayniTur.length ? (
-              <section className="detail-section" aria-labelledby="same-h">
-                <h2 id="same-h">{k.il} ilindeki diğer {t.kucuk} kayıtları</h2>
-                <ul className="more-list">
-                  {ayniTur.map((x) => (
-                    <li className={catClass(x)} key={x.slug}><a href={kayitHref(x)}>{x.ad}</a><span>{yerText(x)}</span></li>
-                  ))}
-                  <li className="more-all"><a href={tipIlHref(t, k.ilSlug)}>{k.il}: tüm {t.kucuk} kayıtları</a></li>
-                </ul>
-              </section>
-            ) : null}
-
-            {ayniYer.length ? (
-              <section className="detail-section" aria-labelledby="area-h">
-                <h2 id="area-h">{de(yerText(k))} masa tenisi</h2>
-                <p className="muted" style={{ margin: 0 }}>
-                  {yerText(k)} için {ayniYer.length + 1} kayıt var.{" "}
-                  <a href={k.ilce ? ilceHref(k.ilSlug, k.ilceSlug) : ilHref(k.ilSlug)}>Hepsini listede ve haritada görün</a>.
-                </p>
-              </section>
-            ) : null}
+              <aside className="detail-side" aria-label="İletişim ve konum">
+                <section className="side-box">
+                  <h2>İletişim ve konum</h2>
+                  <dl className="side-facts">
+                    {k.adres ? <div><dt>Adres</dt><dd>{k.adres}</dd></div> : null}
+                    {telefonlar.length ? <div><dt>Telefon</dt><dd>{telefonlar.map((x) => { const h = telHref(x); return <span className="side-line" key={x}>{h ? <a href={h}>{x}</a> : x}</span>; })}</dd></div> : null}
+                    {k.saatler ? <div><dt>Çalışma saatleri</dt><dd>{k.saatler}</dd></div> : null}
+                    {k.web ? <div><dt>Web</dt><dd><a href={k.web} target="_blank" rel="noopener nofollow">{hostOf(k.web)}</a></dd></div> : null}
+                    {email ? <div><dt>E-posta</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div> : null}
+                    {k.instagram ? <div><dt>Instagram</dt><dd><a href={k.instagram} target="_blank" rel="noopener nofollow">@{k.instagram.replace(/\/$/, "").split("/").pop()}</a></dd></div> : null}
+                    {diger.filter(([, v]) => v).map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}
+                  </dl>
+                  {hasPin ? (
+                    <>
+                      <div id="detail-map" role="region" aria-label="Konum haritası" data-lat={k.lat!} data-lng={k.lng!} data-hassasiyet={k.hassasiyet ?? "il"} data-cat={catClass(k).slice(4)} data-title={k.ad} />
+                      <p className="detail-note">{kesin ? "Konum adres düzeyinde." : HASSASIYET[k.hassasiyet ?? "il"]}</p>
+                    </>
+                  ) : <p className="detail-note">Bu kaydın konumu bilinmiyor.</p>}
+                </section>
+                {k.kaynakUrl || k.updated ? (
+                  <section className="side-box side-source">
+                    {k.kaynakUrl ? (
+                      <p>Kaynak: <a href={k.kaynakUrl} target="_blank" rel="noopener nofollow">{hostOf(k.kaynakUrl)}</a></p>
+                    ) : null}
+                    {k.updated ? <p>Son güncelleme: {tarih(k.updated)}</p> : null}
+                    <p className="detail-note">Gitmeden ya da kayıt olmadan önce bilgileri yerin kendisinden doğrulayın.</p>
+                  </section>
+                ) : null}
+              </aside>
+            </div>
           </article>
         </div>
       </main>
 
       <SiteFooter />
-      <LegacyScripts src={hasPin ? [LEAFLET, "/js/common.js", "/js/detay.js"] : ["/js/common.js", "/js/detay.js"]} />
+      {/* Harita kodu detay.js içinde, harita ekrana yaklaşınca yüklenir. */}
+      <LegacyScripts src={["/js/common.js", "/js/detay.js"]} />
     </>
   );
 }

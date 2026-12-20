@@ -1,4 +1,4 @@
-import { Crumbs, JsonLd, LEAFLET, LEAFLET_CLUSTER, type NavKey, SiteFooter, SiteNav } from "@/components/chrome";
+import { Crumbs, JsonLd, type NavKey, SiteFooter, SiteNav } from "@/components/chrome";
 import { KayitList } from "@/components/kayit-list";
 import { LegacyScripts } from "@/components/legacy-scripts";
 import type { Kayit } from "@/lib/data";
@@ -23,11 +23,14 @@ export interface FeedProps {
   heading: string;
   subheading: string;
   jsonLd: unknown[];
+  /** Listenin üstündeki giriş metni (il sayfaları) */
+  intro?: React.ReactNode;
   /** Listenin altındaki kalıcı içerik: tanıtım, bağlantılar, SSS */
   children?: React.ReactNode;
 }
 
-const SCRIPTS = [LEAFLET, LEAFLET_CLUSTER, "/js/common.js", "/js/app.js"];
+// Harita kütüphanesi burada yüklenmez: app.js, harita görünümü açılınca common.js üzerinden yükler.
+const SCRIPTS = ["/js/common.js", "/js/app.js"];
 
 /** Liste ve harita tek sayfayı paylaşır; ana sayfa, tür, il ve ilçe sayfalarının hepsi bunu kullanır. */
 export function Feed(p: FeedProps) {
@@ -91,6 +94,7 @@ export function Feed(p: FeedProps) {
 
       <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""}>
         <div className="wrap">
+          {p.intro ? <div className="intro">{p.intro}</div> : null}
           <div className="results-head">
             <h2 id="heading" aria-live="polite">{p.heading}</h2>
             <p className="results-sub" id="subheading">{p.subheading}</p>

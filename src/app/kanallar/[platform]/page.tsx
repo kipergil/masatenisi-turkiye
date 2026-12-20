@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { seoTitle } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { KanalSayfa, platformHref } from "@/components/kanallar";
 import { getKanallar } from "@/lib/data";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: "Sayfa bulunamadı", robots: { index: false } };
   const n = (await getKanallar()).filter((k) => k.platform === p.key).length;
   return {
-    title: `${p.cogul} (${n})`,
+    title: seoTitle(`${p.cogul} (${n})`),
     description: p.giris,
     alternates: { canonical: platformHref(p) },
     openGraph: { ...OG, url: platformHref(p), title: p.cogul, images: [OG_IMAGE] },

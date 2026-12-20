@@ -22,11 +22,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   for (const t of TIPLER) out.push({ url: abs(tipHref(t)), lastModified: updated, changeFrequency: "weekly", priority: 0.8 });
   for (const i of iller) out.push({ url: abs(ilHref(i.slug)), lastModified: updated, changeFrequency: "weekly", priority: 0.8 });
+  // 3'ten az kaydı olan tür + il ve ilçe sayfaları dizine kapalı (noindex); site haritasına da girmez.
+  const sayi = new Map<string, number>();
+  for (const k of all) {
+    const t = TIP_BY_KEY.get(k.tip)!;
+    for (const path of [tipIlHref(t, k.ilSlug), ...(k.ilceSlug ? [ilceHref(k.ilSlug, k.ilceSlug)] : [])]) sayi.set(path, (sayi.get(path) ?? 0) + 1);
+  }
   const seen = new Set<string>();
   for (const k of all) {
     const t = TIP_BY_KEY.get(k.tip)!;
     for (const path of [tipIlHref(t, k.ilSlug), ...(k.ilceSlug ? [ilceHref(k.ilSlug, k.ilceSlug)] : [])]) {
-      if (seen.has(path)) continue;
+      if (seen.has(path) || (sayi.get(path) ?? 0) < 3) continue;
       seen.add(path);
       out.push({ url: abs(path), lastModified: updated, changeFrequency: "weekly", priority: 0.6 });
     }

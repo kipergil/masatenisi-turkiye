@@ -4,7 +4,7 @@ import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKayitlar, ilceSayim } from "@/lib/data";
 import { turOzeti, yerSss } from "@/lib/metin";
-import { breadcrumbJsonLd, de, faqJsonLd, ilHref, ilceHref, listJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
 
 export const revalidate = 900;
@@ -37,11 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load(params);
   if (!d) return { title: "Sayfa bulunamadı", robots: { index: false } };
   const yer = `${d.ilce.ad}, ${d.il.ad}`;
-  const title = `${d.ilce.ad} masa tenisi (${d.il.ad}): ${d.list.length} kayıt`;
+  const title = `${de(d.ilce.ad)} masa tenisi, ${d.il.ad} (${d.list.length})`;
   const path = ilceHref(d.il.slug, d.ilce.slug);
   return {
-    title,
-    description: `${yer} için masa tenisi rehberi: ${turOzeti(d.list, 5)}. ${d.list.slice(0, 3).map((k) => k.ad).join(", ")}. Adres, telefon ve harita.`.slice(0, 300),
+    title: seoTitle(title),
+    description: metaDesc(`${yer} için masa tenisi rehberi: ${turOzeti(d.list, 4)}. ${d.list.slice(0, 3).map((k) => k.ad).join(", ")}. Adres, telefon ve harita.`),
+    ...(d.list.length >= 3 ? {} : { robots: { index: false, follow: true } }),
     alternates: { canonical: path },
     openGraph: { ...OG, url: path, title, images: [OG_IMAGE] },
   };

@@ -24,7 +24,7 @@
   --c7: #6b5d16; /* Mağaza */
   --tint: 14%;
   --radius: 10px;
-  --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: var(--font-bricolage), "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 
@@ -651,4 +651,32 @@ main .crumbs li + li::before { color: var(--muted); }
   .topbar .menu { flex: 1 1 100%; gap: 0; overflow-x: auto; scrollbar-width: none; }
   .topbar .menu a { padding: 0 6px; font-size: .84rem; white-space: nowrap; }
   .topbar .menu a[aria-current="page"]::after { left: 6px; right: 6px; }
+}
+
+/* ---------- il sayfası girişi ---------- */
+.intro { max-width: 48rem; margin: 22px 0 6px; font-size: 1.02rem; line-height: 1.65; }
+.intro p { margin: 0 0 12px; }
+
+/* ---------- kayıt sayfası: iki sütun ---------- */
+.detail-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; color: var(--muted); }
+.detail-rating .star { width: 16px; height: 16px; color: var(--ball, #f07a2a); }
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 8px 36px; align-items: start; margin-top: 8px; }
+.detail-main { min-width: 0; }
+.detail-main .detail-summary + .detail-summary { margin-top: 10px; }
+.detail-side { display: grid; gap: 14px; margin-top: 22px; }
+.side-box { border: 1px solid var(--rule); background: var(--card); border-radius: var(--radius); padding: 18px; }
+.side-box h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.side-facts { margin: 0 0 14px; display: grid; gap: 12px; }
+.side-facts dt { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.side-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.side-line { display: block; }
+.side-box #detail-map { height: 220px; }
+.side-source p { margin: 0 0 6px; font-size: .92rem; }
+.price-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); max-width: 44rem; }
+.price-list li { padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.price-list li:last-child { border-bottom: 0; }
+.detail-main .faq h2 { margin: 0 0 8px; font-size: 1.2rem; }
+.detail .detail-actions .btn { min-height: 44px; }
+@media (max-width: 900px) {
+  .detail-layout { grid-template-columns: 1fr; }
 }

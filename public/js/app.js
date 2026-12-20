@@ -301,8 +301,24 @@
       '<div class="pop-actions"><a class="btn primary" href="' + href(k) + '">Detay</a>' +
       (C.telHref(k.telefon) ? '<a class="btn" href="' + C.telHref(k.telefon) + '">Ara</a>' : "") + '</div></div>';
   }
+  var mapLoading = false;
   function renderMap(list, focusSlug) {
     var note = document.getElementById("map-note");
+    if (!window.L || !L.markerClusterGroup) {
+      // Harita kodu ilk kez gerekiyor: yükle, sonra o anki görünümü yeniden çiz.
+      note.textContent = "Harita yükleniyor…";
+      if (!mapLoading) {
+        mapLoading = true;
+        C.loadLeaflet(true).then(function () {
+          mapLoading = false; note.textContent = "";
+          if (state.view === "harita") { pendingFocus = focusSlug || pendingFocus; render(); }
+        }, function () {
+          mapLoading = false;
+          note.textContent = "Harita yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.";
+        });
+      }
+      return;
+    }
     if (!initMap()) { note.textContent = "Harita yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin."; return; }
     setTimeout(function () { map.invalidateSize(); }, 50);
     if (cluster) map.removeLayer(cluster);

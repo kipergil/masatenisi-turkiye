@@ -36,6 +36,22 @@ export const hizmetListesi = (k: Pick<Kayit, "hizmetler">) =>
 
 export const etiketAdlari = (k: Pick<Kayit, "etiketler">) => k.etiketler.map((e) => ETIKET_AD.get(e)).filter(Boolean) as string[];
 
+// ---------- başlık ve açıklama boyları ----------
+/** Layout şablonu başlığa " · Masa Tenisi Türkiye" ekler (22 karakter). Google ~60 karakterden sonrasını keser. */
+export const TITLE_MAX = 60;
+const MARKA_EK = ` · ${SITE_NAME}`.length;
+/** Marka eki sığıyorsa başlık şablonla, sığmıyorsa markasız ve en çok 60 karakter olarak döner. */
+export function seoTitle(t: string): string | { absolute: string } {
+  const x = t.replace(/\s+/g, " ").trim();
+  return x.length + MARKA_EK <= TITLE_MAX ? x : { absolute: clip(x, TITLE_MAX) };
+}
+/** Açıklama 70–158 karakter: kısa kalanlar genel bir cümleyle tamamlanır. */
+export function metaDesc(text: string, ek = `Adres, telefon, hizmetler ve harita: ${SITE_NAME}.`): string {
+  let t = clip(text);
+  if (t.length < 70) t = clip(`${t} ${ek}`);
+  return t;
+}
+
 export function kayitDescription(k: Kayit): string {
   const t = tipOf(k);
   const lead = `${k.ad}: ${yerText(k)} konumunda ${t.ad.toLocaleLowerCase("tr")}.`;
@@ -45,7 +61,7 @@ export function kayitDescription(k: Kayit): string {
     k.telefon ? `Telefon: ${k.telefon}.` : "",
     k.saatler ? `Saatler: ${k.saatler}.` : "",
   ].filter(Boolean);
-  return clip(`${lead} ${parts.join(" ")}`);
+  return metaDesc(`${lead} ${parts.join(" ")}`);
 }
 
 // ---------- bağlantılar ----------

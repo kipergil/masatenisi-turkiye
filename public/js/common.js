@@ -53,5 +53,30 @@
   var TILE = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
   var ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıda bulunanlar';
 
-  window.TTT = { esc: esc, fold: fold, de: de, telHref: telHref, num: num, mesafe: mesafe, ICON: ICON, TILE: TILE, ATTR: ATTR };
+  // Harita kütüphanesi (Leaflet) yalnızca bir harita gerçekten gösterileceği zaman yüklenir.
+  var CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
+  var LEAFLET = { css: [CDN + "leaflet/1.9.4/leaflet.min.css"], js: [CDN + "leaflet/1.9.4/leaflet.min.js"] };
+  var CLUSTER = { css: [CDN + "leaflet.markercluster/1.5.3/MarkerCluster.min.css"], js: [CDN + "leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"] };
+  var loading = {};
+  function loadOne(url, isCss) {
+    if (!loading[url]) {
+      loading[url] = new Promise(function (resolve, reject) {
+        var el = document.createElement(isCss ? "link" : "script");
+        if (isCss) { el.rel = "stylesheet"; el.href = url; } else { el.src = url; el.async = false; }
+        el.onload = function () { resolve(); };
+        el.onerror = function () { delete loading[url]; reject(new Error(url)); };
+        document.head.appendChild(el);
+      });
+    }
+    return loading[url];
+  }
+  function loadSet(set) {
+    return Promise.all(set.css.map(function (u) { return loadOne(u, true); }).concat(set.js.map(function (u) { return loadOne(u, false); })));
+  }
+  /** withCluster: liste haritası için pin kümeleme eklentisi de yüklenir. */
+  function loadLeaflet(withCluster) {
+    return loadSet(LEAFLET).then(function () { return withCluster ? loadSet(CLUSTER) : null; });
+  }
+
+  window.TTT = { esc: esc, fold: fold, de: de, telHref: telHref, num: num, mesafe: mesafe, ICON: ICON, TILE: TILE, ATTR: ATTR, loadLeaflet: loadLeaflet };
 })();

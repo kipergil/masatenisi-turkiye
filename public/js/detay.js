@@ -21,7 +21,17 @@
 
   // Tek pinli küçük harita. Adres bilinmiyorsa pin yerine il/ilçe merkezinde bir daire çizilir.
   var el = document.getElementById("detail-map");
-  if (!el || !window.L) return;
+  if (!el) return;
+  // Harita kodu ancak harita ekrana yaklaşınca yüklenir.
+  function start() { C.loadLeaflet(false).then(draw, function () { el.textContent = "Harita yüklenemedi."; }); }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+    }, { rootMargin: "300px" });
+    io.observe(el);
+  } else start();
+
+  function draw() {
   var lat = Number(el.dataset.lat), lng = Number(el.dataset.lng), kesin = el.dataset.hassasiyet === "adres";
   var map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], kesin ? 15 : { mahalle: 14, ilce: 11 }[el.dataset.hassasiyet] || 9);
   L.tileLayer(C.TILE, { maxZoom: 18, attribution: C.ATTR }).addTo(map);
@@ -32,5 +42,6 @@
     }).addTo(map);
   } else {
     L.circle([lat, lng], { radius: { mahalle: 700, ilce: 3000 }[el.dataset.hassasiyet] || 9000, color: "#17408b", weight: 2, dashArray: "6 6", fillOpacity: 0.08 }).addTo(map);
+  }
   }
 })();

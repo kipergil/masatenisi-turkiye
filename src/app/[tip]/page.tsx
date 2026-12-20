@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid } from "@/components/sss";
 import { getIller, getKayitlar } from "@/lib/data";
-import { breadcrumbJsonLd, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
+import { breadcrumbJsonLd, listJsonLd, tipHref, tipIlHref, metaDesc, seoTitle } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
 import { TIPLER, TIP_BY_SLUG, tipIndex } from "@/lib/tipler";
 
@@ -20,10 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = TIP_BY_SLUG.get((await params).tip);
   if (!t) return { title: "Sayfa bulunamadı", robots: { index: false } };
   const n = (await getKayitlar()).filter((k) => k.tip === t.key).length;
-  const title = `${t.cogul}: Türkiye geneli ${n} kayıt`;
+  const title = `${t.cogul} (${n})`;
   return {
-    title,
-    description: `Türkiye'deki ${n} ${t.kucuk}, il ve ilçeye göre. ${t.giris}`.slice(0, 300),
+    title: seoTitle(title),
+    description: metaDesc(`Türkiye'deki ${n} ${t.kucuk}, il ve ilçeye göre. ${t.giris}`),
     alternates: { canonical: tipHref(t), types: { "application/json": `/data/${t.slug}.json` } },
     openGraph: { ...OG, url: tipHref(t), title, images: [OG_IMAGE] },
   };

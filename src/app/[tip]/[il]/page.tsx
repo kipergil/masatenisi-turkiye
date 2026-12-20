@@ -4,7 +4,7 @@ import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
 import { yerSss } from "@/lib/metin";
-import { breadcrumbJsonLd, de, faqJsonLd, ilHref, ilceHref, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
+import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
 import { TIP_BY_SLUG, tipIndex } from "@/lib/tipler";
 
@@ -39,6 +39,11 @@ async function load(p: Props["params"]) {
 }
 
 const baslik = (il: string, cogul: string) => `${il} ${cogul.replace(/^Masa/, "masa").replace(/^Özel/, "özel")}`;
+/** Arama sonucunda görünen başlık: koçlar için insanların aradığı "özel ders" ifadesi. */
+const seoBaslik = (il: string, t: { key: string; cogul: string }, n: number) =>
+  t.key === "koc" ? `${il} masa tenisi özel ders ve koçlar (${n})` : `${baslik(il, t.cogul)} (${n})`;
+/** 3'ten az kaydı olan tür + il sayfası, kaydın kendi sayfasının kopyası gibidir: ziyaretçiye açık, dizine kapalı. */
+export const INCE_SINIR = 3;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load(params);
@@ -46,13 +51,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = baslik(d.il.ad, d.t.cogul);
   const path = tipIlHref(d.t, d.il.slug);
   return {
-    title: `${title} (${d.list.length} kayıt)`,
-    description: d.list.length
-      ? `${de(d.il.ad)} ${d.list.length} ${d.t.kucuk}: ${d.list.slice(0, 4).map((k) => k.ad).join(", ")}${d.list.length > 4 ? " ve diğerleri" : ""}. Adres, telefon, hizmetler ve harita.`.slice(0, 300)
-      : `${de(d.il.ad)} henüz kayıtlı ${d.t.kucuk} yok.`,
+    title: seoTitle(seoBaslik(d.il.ad, d.t, d.list.length)),
+    description: metaDesc(d.list.length
+      ? `${de(d.il.ad)} ${d.list.length} ${d.t.kucuk}: ${d.list.slice(0, 4).map((k) => k.ad).join(", ")}${d.list.length > 4 ? " ve diğerleri" : ""}. Adres, telefon, hizmetler ve harita.`
+      : `${de(d.il.ad)} henüz kayıtlı ${d.t.kucuk} yok.`),
     alternates: { canonical: path },
     openGraph: { ...OG, url: path, title, images: [OG_IMAGE] },
-    ...(d.list.length ? {} : { robots: { index: false, follow: true } }),
+    ...(d.list.length >= INCE_SINIR ? {} : { robots: { index: false, follow: true } }),
   };
 }
 

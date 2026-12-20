@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
 import { getPage, getPages } from "@/lib/data";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, seoTitle, metaDesc } from "@/lib/seo";
 import { OG, OG_IMAGE, SITE_NAME, abs } from "@/lib/site";
 
 export const revalidate = 900;
@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page || page.tur !== "rehber") return { title: "Yazı bulunamadı", robots: { index: false } };
   const path = `/rehber/${page.slug}`;
   return {
-    title: page.title,
-    description: page.description ?? undefined,
+    title: seoTitle(page.title),
+    description: page.description ? metaDesc(page.description) : undefined,
     alternates: { canonical: path },
     openGraph: { ...OG, type: "article", url: path, title: page.title, description: page.description ?? undefined, images: [OG_IMAGE] },
   };
