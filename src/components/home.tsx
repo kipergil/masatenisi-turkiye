@@ -1,6 +1,7 @@
 import { Feed, type View } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
-import { getIller, getKayitlar, getPages, tipSayim } from "@/lib/data";
+import { getIller, getKanallar, getKayitlar, getPages, tipSayim } from "@/lib/data";
+import { PLATFORMLAR } from "@/lib/kanal";
 import { faqJsonLd, ilHref, listJsonLd, siteJsonLd, tipHref } from "@/lib/seo";
 import { BOLGELER, tipIndex } from "@/lib/tipler";
 
@@ -25,7 +26,7 @@ const SSS = [
 
 /** Ana sayfa ve /harita aynı içeriği paylaşır; `view` hangisinin önce görüneceğini seçer. */
 export async function Home({ view }: { view: View }) {
-  const [all, iller, pages] = await Promise.all([getKayitlar(), getIller(), getPages()]);
+  const [all, iller, pages, kanallar] = await Promise.all([getKayitlar(), getIller(), getPages(), getKanallar()]);
   const sayim = tipSayim(all);
   const n = (key: string) => all.filter((k) => k.tip === key).length;
   const ilSayi = new Map<string, number>();
@@ -58,6 +59,8 @@ export async function Home({ view }: { view: View }) {
           <LinkGrid items={iller.filter((i) => i.bolge === b).map((i) => ({ href: ilHref(i.slug), ad: i.ad, n: ilSayi.get(i.slug) ?? 0 }))} />
         </div>
       ))}
+      <h2>Türkçe masa tenisi yayınları</h2>
+      <LinkGrid items={[{ href: "/kanallar", ad: "Tüm kanallar ve siteler", n: kanallar.length }, ...PLATFORMLAR.map((p) => ({ href: `/kanallar/${p.slug}`, ad: p.cogul, n: kanallar.filter((k) => k.platform === p.key).length }))]} />
       {rehber.length ? (
         <>
           <h2>Masa tenisi rehberi</h2>

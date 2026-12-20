@@ -185,6 +185,35 @@ export const getPage = cache(async (slug: string): Promise<Page | null> => {
   return (await getPages()).find((p) => p.slug === slug) ?? null;
 });
 
+export interface Kanal {
+  slug: string;
+  platform: string;
+  ad: string;
+  url: string;
+  kullaniciAdi: string;
+  kategori: string;
+  il: string;
+  ilSlug: string;
+  aciklama: string;
+  takipci: number | null;
+  takipciTarihi: string;
+}
+
+/** Türkçe masa tenisi yayını yapan hesaplar ve siteler: takipçisi çok olan önce, sonra ada göre. */
+export const getKanallar = cache((): Promise<Kanal[]> =>
+  once("kanallar", async () => {
+    const rows = await directus.request(readItems("ttt_kanallar", { filter: { status: { _eq: "published" } }, limit: -1 }));
+    const s = (v: unknown) => (v == null ? "" : String(v).trim());
+    return (rows as Record<string, unknown>[])
+      .map((r) => ({
+        slug: s(r.slug), platform: s(r.platform), ad: s(r.ad), url: safeUrl(r.url), kullaniciAdi: s(r.kullanici_adi), kategori: s(r.kategori),
+        il: s(r.il), ilSlug: s(r.il_slug), aciklama: s(r.aciklama), takipci: typeof r.takipci === "number" ? r.takipci : null, takipciTarihi: s(r.takipci_tarihi),
+      }))
+      .filter((k) => k.url && k.ad)
+      .sort((a, b) => (b.takipci ?? -1) - (a.takipci ?? -1) || tr.compare(a.ad, b.ad));
+  }),
+);
+
 export const getSettings = cache((): Promise<Settings> =>
   once("settings", async () => (await directus.request(readSingleton("ttt_settings"))) as Settings),
 );

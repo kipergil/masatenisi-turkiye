@@ -1,5 +1,5 @@
 /**
- * data/ klasöründeki tohum veriyi Directus'a yazar: ttt_kayitlar, ttt_iller, ttt_pages, ttt_settings.
+ * data/ klasöründeki tohum veriyi Directus'a yazar: ttt_kayitlar, ttt_iller, ttt_kanallar, ttt_pages, ttt_settings.
  *
  * Varsayılan davranış yalnızca eksik olanı eklemektir; Directus'ta elle düzeltilmiş kayıtlara dokunmaz.
  * `--guncelle` verilirse var olan kayıtlar ve iller tohum veriyle güncellenir (sayfa gövdeleri yine korunur;
@@ -43,6 +43,7 @@ async function main() {
   const kayitlar = load("kayitlar.json");
   await upsert("ttt_iller", load("iller.json"), GUNCELLE);
   await upsert("ttt_kayitlar", kayitlar, GUNCELLE);
+  await upsert("ttt_kanallar", load("kanallar.json"), GUNCELLE);
   await upsert("ttt_pages", load("pages.json"), SAYFALAR);
   await directus.request(updateSingleton("ttt_settings", { veri_guncelleme: new Date().toISOString(), kayit_sayisi: kayitlar.length }));
   console.log("tamam");

@@ -22,11 +22,12 @@ export const StarIcon = () => (
   <svg className="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
 );
 
-export type NavKey = "liste" | "harita" | "iller" | "rehber" | "hakkinda" | null;
+export type NavKey = "liste" | "harita" | "iller" | "kanallar" | "rehber" | "hakkinda" | null;
 const NAV: { key: Exclude<NavKey, null>; href: string; label: string }[] = [
   { key: "liste", href: "/", label: "Keşfet" },
   { key: "harita", href: "/harita", label: "Harita" },
   { key: "iller", href: "/iller", label: "İller" },
+  { key: "kanallar", href: "/kanallar", label: "Kanallar" },
   { key: "rehber", href: "/rehber", label: "Rehber" },
   { key: "hakkinda", href: "/hakkinda", label: "Hakkında" },
 ];
@@ -68,7 +69,7 @@ export function SiteFooter({ children }: { children?: React.ReactNode }) {
         <p>
           {TIPLER.map((t, i) => <span key={t.key}>{i ? " · " : ""}<a href={`/${t.slug}`}>{t.cogul}</a></span>)}
         </p>
-        <p><a href="/iller">İl il masa tenisi</a> · <a href="/rehber">Masa tenisi rehberi</a> · <a href="/hakkinda">Hakkında ve veri kaynakları</a></p>
+        <p><a href="/iller">İl il masa tenisi</a> · <a href="/kanallar">YouTube, Instagram ve siteler</a> · <a href="/rehber">Masa tenisi rehberi</a> · <a href="/hakkinda">Hakkında ve veri kaynakları</a></p>
       </div>
     </footer>
   );

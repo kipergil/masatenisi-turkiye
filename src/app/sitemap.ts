@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getIller, getKayitlar, getPages, getSettings } from "@/lib/data";
 import { ilHref, ilceHref, kayitHref, tipHref, tipIlHref } from "@/lib/seo";
 import { abs } from "@/lib/site";
+import { PLATFORMLAR } from "@/lib/kanal";
 import { TIPLER, TIP_BY_KEY } from "@/lib/tipler";
 
 export const revalidate = 900; // saniye
@@ -14,6 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs("/"), lastModified: updated, changeFrequency: "weekly", priority: 1 },
     { url: abs("/harita"), lastModified: updated, changeFrequency: "weekly", priority: 0.7 },
     { url: abs("/iller"), lastModified: updated, changeFrequency: "weekly", priority: 0.7 },
+    { url: abs("/kanallar"), lastModified: updated, changeFrequency: "weekly", priority: 0.7 },
+    ...PLATFORMLAR.map((p) => ({ url: abs(`/kanallar/${p.slug}`), lastModified: updated, changeFrequency: "weekly" as const, priority: 0.6 })),
     { url: abs("/rehber"), changeFrequency: "monthly", priority: 0.6 },
     { url: abs("/hakkinda"), changeFrequency: "monthly", priority: 0.3 },
   ];

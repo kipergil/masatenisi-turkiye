@@ -630,3 +630,25 @@ main .crumbs li + li::before { color: var(--muted); }
   .menus .menu { flex: 1 1 calc(50% - 8px); max-width: none; }
   .menus .menu select { padding-left: 30px; padding-right: 32px; font-size: .92rem; }
 }
+
+/* ---------- /kanallar: YouTube, Instagram ve siteler ---------- */
+.p-youtube { --c: #c4302b; } .p-instagram { --c: #b0277f; } .p-web { --c: var(--c6); }
+.kanallar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.kanal { background: var(--card); border: 1px solid var(--rule); border-left: 5px solid var(--c); border-radius: var(--radius); padding: 12px 14px; min-width: 0; }
+.kanal-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kanal-head .tag { margin: 0; }
+.kanal-kat { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.kanal h3 { margin: 6px 0 0; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+.kanal h3 a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.kanal h3 a:hover { color: var(--link); }
+.kanal h3 svg { width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; color: var(--muted); }
+.kanal-meta { margin: 2px 0 0; font-size: .88rem; color: var(--muted); overflow-wrap: anywhere; }
+.kanal-desc { margin: 6px 0 0; font-size: .92rem; }
+.kanal-grup { scroll-margin-top: 150px; }
+/* Üst menü: süzgeç menülerinin (.menu) genişlik sınırı buraya uygulanmasın; dar ekranda altı bağlantı sığsın. */
+.topbar .menu { flex: none; max-width: none; }
+@media (max-width: 720px) {
+  .topbar .menu { flex: 1 1 100%; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .topbar .menu a { padding: 0 6px; font-size: .84rem; white-space: nowrap; }
+  .topbar .menu a[aria-current="page"]::after { left: 6px; right: 6px; }
+}
