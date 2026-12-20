@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
 import { getPages } from "@/lib/data";
 import { breadcrumbJsonLd } from "@/lib/seo";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 
 export const revalidate = 900;
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Masa tenisi rehberi: başlangıç, kulüp seçimi, özel ders, ekipman",
   description: "Masa tenisine başlayanlar ve ilerlemek isteyenler için kısa rehberler: nereden başlanır, kulüp ve salon nasıl seçilir, özel ders nasıl alınır, masa ve top ölçüleri.",
   alternates: { canonical: "/rehber" },
-  openGraph: { url: "/rehber", title: "Masa tenisi rehberi", images: [OG_IMAGE] },
+  openGraph: { ...OG, url: "/rehber", title: "Masa tenisi rehberi", images: [OG_IMAGE] },
 };
 
 export default async function Rehber() {

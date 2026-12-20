@@ -4,7 +4,7 @@ import { Feed } from "@/components/feed";
 import { LinkGrid } from "@/components/sss";
 import { getIller, getKayitlar } from "@/lib/data";
 import { breadcrumbJsonLd, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 import { TIPLER, TIP_BY_SLUG, tipIndex } from "@/lib/tipler";
 
 export const revalidate = 900;
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: `Türkiye'deki ${n} ${t.kucuk}, il ve ilçeye göre. ${t.giris}`.slice(0, 300),
     alternates: { canonical: tipHref(t), types: { "application/json": `/data/${t.slug}.json` } },
-    openGraph: { url: tipHref(t), title, images: [OG_IMAGE] },
+    openGraph: { ...OG, url: tipHref(t), title, images: [OG_IMAGE] },
   };
 }
 

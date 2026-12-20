@@ -3,7 +3,7 @@ import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
 import { LinkGrid } from "@/components/sss";
 import { getIller, getKayitlar } from "@/lib/data";
 import { breadcrumbJsonLd, ilHref } from "@/lib/seo";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 import { BOLGELER } from "@/lib/tipler";
 
 export const revalidate = 900;
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "İl il masa tenisi: 81 ilde kulüpler, salonlar ve koçlar",
   description: "Türkiye'nin 81 ilinde masa tenisi oynanan yerler ve koçlar, bölgelere göre. İlinizi seçin; kulüpleri, salonları, tesisleri ve il temsilciliğini görün.",
   alternates: { canonical: "/iller" },
-  openGraph: { url: "/iller", title: "İl il masa tenisi", images: [OG_IMAGE] },
+  openGraph: { ...OG, url: "/iller", title: "İl il masa tenisi", images: [OG_IMAGE] },
 };
 
 export default async function Iller() {

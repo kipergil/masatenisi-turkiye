@@ -5,7 +5,7 @@ import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
 import { yerSss } from "@/lib/metin";
 import { breadcrumbJsonLd, de, faqJsonLd, ilHref, ilceHref, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 import { TIP_BY_SLUG, tipIndex } from "@/lib/tipler";
 
 export const revalidate = 900;
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? `${de(d.il.ad)} ${d.list.length} ${d.t.kucuk}: ${d.list.slice(0, 4).map((k) => k.ad).join(", ")}${d.list.length > 4 ? " ve diğerleri" : ""}. Adres, telefon, hizmetler ve harita.`.slice(0, 300)
       : `${de(d.il.ad)} henüz kayıtlı ${d.t.kucuk} yok.`,
     alternates: { canonical: path },
-    openGraph: { url: path, title, images: [OG_IMAGE] },
+    openGraph: { ...OG, url: path, title, images: [OG_IMAGE] },
     ...(d.list.length ? {} : { robots: { index: false, follow: true } }),
   };
 }

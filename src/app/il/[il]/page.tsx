@@ -5,7 +5,7 @@ import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
 import { turOzeti, yerSss } from "@/lib/metin";
 import { breadcrumbJsonLd, de, faqJsonLd, ilHref, ilceHref, listJsonLd, tipIlHref } from "@/lib/seo";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 import { tipIndex } from "@/lib/tipler";
 
 export const revalidate = 900;
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: `${de(d.il.ad)} masa tenisi oynanan ${d.list.length} kayıt: ${turOzeti(d.list, 5)}. İlçelere göre liste, adres, telefon ve harita.`.slice(0, 300),
     alternates: { canonical: ilHref(d.il.slug) },
-    openGraph: { url: ilHref(d.il.slug), title, images: [OG_IMAGE] },
+    openGraph: { ...OG, url: ilHref(d.il.slug), title, images: [OG_IMAGE] },
   };
 }
 

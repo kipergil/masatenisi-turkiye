@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG, OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Türkiye'de masa tenisi oynanan yerler: kulüpler, özel salonlar, belediye ve gençlik merkezi tesisleri, kafeler ve özel ders veren koçlar. 81 il, ilçe ilçe; liste ve harita.",
   applicationName: SITE_NAME,
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
-  openGraph: { type: "website", siteName: SITE_NAME, locale: "tr_TR", images: [OG_IMAGE] },
+  openGraph: { ...OG, images: [OG_IMAGE] },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   alternates: { types: { "application/json": "/data/kayitlar.json" } },

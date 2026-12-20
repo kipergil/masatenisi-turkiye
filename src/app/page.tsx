@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Home } from "@/components/home";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 
 export const revalidate = 900; // saniye; lib/directus.ts içindeki REVALIDATE ile aynı
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Türkiye'de masa tenisi nerede oynanır? Kulüpler, özel salonlar, belediye tesisleri, kafeler ve özel ders veren koçlar; 81 il, ilçe ilçe. Arayın, süzün, haritada görün.",
   alternates: { canonical: "/" },
-  openGraph: { url: "/", title: "Masa Tenisi Türkiye", description: "Türkiye'de masa tenisi oynanan her yer: kulüpler, salonlar, tesisler ve koçlar, il il, ilçe ilçe.", images: [OG_IMAGE] },
+  openGraph: { ...OG, url: "/", title: "Masa Tenisi Türkiye", description: "Türkiye'de masa tenisi oynanan her yer: kulüpler, salonlar, tesisler ve koçlar, il il, ilçe ilçe.", images: [OG_IMAGE] },
 };
 
 export default function Page() {

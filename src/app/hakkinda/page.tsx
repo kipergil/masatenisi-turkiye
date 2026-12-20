@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Crumbs, SiteFooter, SiteNav } from "@/components/chrome";
 import { getPage } from "@/lib/data";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 
 export const revalidate = 900;
 
@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: page?.title ?? "Hakkında ve veri kaynakları",
     description: page?.description ?? "Masa Tenisi Türkiye nedir, veriler nereden gelir, ne kadar eksiksizdir ve bir hata gördüğünüzde ne yapabilirsiniz.",
     alternates: { canonical: "/hakkinda" },
-    openGraph: { url: "/hakkinda", title: page?.title ?? "Hakkında", images: [OG_IMAGE] },
+    openGraph: { ...OG, url: "/hakkinda", title: page?.title ?? "Hakkında", images: [OG_IMAGE] },
   };
 }
 

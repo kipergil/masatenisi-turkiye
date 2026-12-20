@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
 import { getPage, getPages } from "@/lib/data";
 import { breadcrumbJsonLd } from "@/lib/seo";
-import { OG_IMAGE, SITE_NAME, abs } from "@/lib/site";
+import { OG, OG_IMAGE, SITE_NAME, abs } from "@/lib/site";
 
 export const revalidate = 900;
 export const dynamicParams = true; // Directus'ta sonradan eklenen yazılar ilk ziyarette çizilir
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: page.title,
     description: page.description ?? undefined,
     alternates: { canonical: path },
-    openGraph: { type: "article", url: path, title: page.title, description: page.description ?? undefined, images: [OG_IMAGE] },
+    openGraph: { ...OG, type: "article", url: path, title: page.title, description: page.description ?? undefined, images: [OG_IMAGE] },
   };
 }
 

@@ -5,7 +5,7 @@ import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKayitlar, ilceSayim } from "@/lib/data";
 import { turOzeti, yerSss } from "@/lib/metin";
 import { breadcrumbJsonLd, de, faqJsonLd, ilHref, ilceHref, listJsonLd } from "@/lib/seo";
-import { OG_IMAGE } from "@/lib/site";
+import { OG, OG_IMAGE } from "@/lib/site";
 
 export const revalidate = 900;
 export const dynamicParams = false;
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: `${yer} için masa tenisi rehberi: ${turOzeti(d.list, 5)}. ${d.list.slice(0, 3).map((k) => k.ad).join(", ")}. Adres, telefon ve harita.`.slice(0, 300),
     alternates: { canonical: path },
-    openGraph: { url: path, title, images: [OG_IMAGE] },
+    openGraph: { ...OG, url: path, title, images: [OG_IMAGE] },
   };
 }
 

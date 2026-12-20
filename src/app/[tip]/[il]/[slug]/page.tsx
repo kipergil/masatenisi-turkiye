@@ -8,7 +8,7 @@ import {
   breadcrumbJsonLd, clip, de, hizmetListesi, hostOf, ilHref, ilceHref, kayitDescription, kayitHref, kayitJsonLd, mapsLink, mesafe,
   telHref, tipHref, tipIlHref, tipOf, yerText,
 } from "@/lib/seo";
-import { OG_IMAGE, abs } from "@/lib/site";
+import { OG, OG_IMAGE, abs } from "@/lib/site";
 import { ETIKET_AD, TIP_BY_SLUG } from "@/lib/tipler";
 
 export const revalidate = 900;
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: kayitHref(k) },
-    openGraph: { type: "website", url: kayitHref(k), title: k.ad, description, images: [OG_IMAGE] },
+    openGraph: { ...OG, type: "website", url: kayitHref(k), title: k.ad, description, images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title: k.ad, description },
   };
 }
