@@ -1,0 +1,569 @@
+[
+ {
+  "slug": "adana",
+  "ad": "Adana",
+  "bolge": "Akdeniz",
+  "lat": 36.9863599,
+  "lng": 35.3252861
+ },
+ {
+  "slug": "adiyaman",
+  "ad": "Adıyaman",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.7602985,
+  "lng": 38.2772986
+ },
+ {
+  "slug": "afyonkarahisar",
+  "ad": "Afyonkarahisar",
+  "bolge": "Ege",
+  "lat": 38.7568597,
+  "lng": 30.5387044
+ },
+ {
+  "slug": "agri",
+  "ad": "Ağrı",
+  "bolge": "Doğu Anadolu",
+  "lat": 39.719125,
+  "lng": 43.0504894
+ },
+ {
+  "slug": "aksaray",
+  "ad": "Aksaray",
+  "bolge": "İç Anadolu",
+  "lat": 38.3705416,
+  "lng": 34.026907
+ },
+ {
+  "slug": "amasya",
+  "ad": "Amasya",
+  "bolge": "Karadeniz",
+  "lat": 40.6503248,
+  "lng": 35.8329148
+ },
+ {
+  "slug": "ankara",
+  "ad": "Ankara",
+  "bolge": "İç Anadolu",
+  "lat": 39.9207759,
+  "lng": 32.8540497
+ },
+ {
+  "slug": "antalya",
+  "ad": "Antalya",
+  "bolge": "Akdeniz",
+  "lat": 36.8865728,
+  "lng": 30.7030242
+ },
+ {
+  "slug": "ardahan",
+  "ad": "Ardahan",
+  "bolge": "Doğu Anadolu",
+  "lat": 41.1102966,
+  "lng": 42.7035585
+ },
+ {
+  "slug": "artvin",
+  "ad": "Artvin",
+  "bolge": "Karadeniz",
+  "lat": 41.1830811,
+  "lng": 41.8287448
+ },
+ {
+  "slug": "aydin",
+  "ad": "Aydın",
+  "bolge": "Ege",
+  "lat": 37.8483767,
+  "lng": 27.8435878
+ },
+ {
+  "slug": "balikesir",
+  "ad": "Balıkesir",
+  "bolge": "Marmara",
+  "lat": 39.6473917,
+  "lng": 27.8879787
+ },
+ {
+  "slug": "bartin",
+  "ad": "Bartın",
+  "bolge": "Karadeniz",
+  "lat": 41.6350461,
+  "lng": 32.3366205
+ },
+ {
+  "slug": "batman",
+  "ad": "Batman",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.8835738,
+  "lng": 41.1277565
+ },
+ {
+  "slug": "bayburt",
+  "ad": "Bayburt",
+  "bolge": "Karadeniz",
+  "lat": 40.2551608,
+  "lng": 40.2205036
+ },
+ {
+  "slug": "bilecik",
+  "ad": "Bilecik",
+  "bolge": "Marmara",
+  "lat": 40.1435101,
+  "lng": 29.9752911
+ },
+ {
+  "slug": "bingol",
+  "ad": "Bingöl",
+  "bolge": "Doğu Anadolu",
+  "lat": 38.8861265,
+  "lng": 40.4972333
+ },
+ {
+  "slug": "bitlis",
+  "ad": "Bitlis",
+  "bolge": "Doğu Anadolu",
+  "lat": 38.4020539,
+  "lng": 42.1084568
+ },
+ {
+  "slug": "bolu",
+  "ad": "Bolu",
+  "bolge": "Karadeniz",
+  "lat": 40.7332953,
+  "lng": 31.6110479
+ },
+ {
+  "slug": "burdur",
+  "ad": "Burdur",
+  "bolge": "Akdeniz",
+  "lat": 37.7248394,
+  "lng": 30.2887286
+ },
+ {
+  "slug": "bursa",
+  "ad": "Bursa",
+  "bolge": "Marmara",
+  "lat": 40.1825734,
+  "lng": 29.0675039
+ },
+ {
+  "slug": "canakkale",
+  "ad": "Çanakkale",
+  "bolge": "Marmara",
+  "lat": 40.146271,
+  "lng": 26.4028892
+ },
+ {
+  "slug": "cankiri",
+  "ad": "Çankırı",
+  "bolge": "İç Anadolu",
+  "lat": 40.5971947,
+  "lng": 33.6212704
+ },
+ {
+  "slug": "corum",
+  "ad": "Çorum",
+  "bolge": "Karadeniz",
+  "lat": 40.5499106,
+  "lng": 34.9537344
+ },
+ {
+  "slug": "denizli",
+  "ad": "Denizli",
+  "bolge": "Ege",
+  "lat": 37.8275892,
+  "lng": 29.2389539
+ },
+ {
+  "slug": "diyarbakir",
+  "ad": "Diyarbakır",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.9162222,
+  "lng": 40.2363542
+ },
+ {
+  "slug": "duzce",
+  "ad": "Düzce",
+  "bolge": "Karadeniz",
+  "lat": 40.8391531,
+  "lng": 31.1595361
+ },
+ {
+  "slug": "edirne",
+  "ad": "Edirne",
+  "bolge": "Marmara",
+  "lat": 41.6759327,
+  "lng": 26.5587225
+ },
+ {
+  "slug": "elazig",
+  "ad": "Elazığ",
+  "bolge": "Doğu Anadolu",
+  "lat": 38.6747164,
+  "lng": 39.2227135
+ },
+ {
+  "slug": "erzincan",
+  "ad": "Erzincan",
+  "bolge": "Doğu Anadolu",
+  "lat": 39.7467552,
+  "lng": 39.49103
+ },
+ {
+  "slug": "erzurum",
+  "ad": "Erzurum",
+  "bolge": "Doğu Anadolu",
+  "lat": 39.90632,
+  "lng": 41.2727715
+ },
+ {
+  "slug": "eskisehir",
+  "ad": "Eskişehir",
+  "bolge": "İç Anadolu",
+  "lat": 39.7743941,
+  "lng": 30.519116
+ },
+ {
+  "slug": "gaziantep",
+  "ad": "Gaziantep",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.0628317,
+  "lng": 37.3792617
+ },
+ {
+  "slug": "giresun",
+  "ad": "Giresun",
+  "bolge": "Karadeniz",
+  "lat": 40.9176346,
+  "lng": 38.3841534
+ },
+ {
+  "slug": "gumushane",
+  "ad": "Gümüşhane",
+  "bolge": "Karadeniz",
+  "lat": 40.4617844,
+  "lng": 39.4757339
+ },
+ {
+  "slug": "hakkari",
+  "ad": "Hakkari",
+  "bolge": "Doğu Anadolu",
+  "lat": 37.5766959,
+  "lng": 43.7377862
+ },
+ {
+  "slug": "hatay",
+  "ad": "Hatay",
+  "bolge": "Akdeniz",
+  "lat": 36.2025471,
+  "lng": 36.1602908
+ },
+ {
+  "slug": "igdir",
+  "ad": "Iğdır",
+  "bolge": "Doğu Anadolu",
+  "lat": 39.9218784,
+  "lng": 44.0467957
+ },
+ {
+  "slug": "isparta",
+  "ad": "Isparta",
+  "bolge": "Akdeniz",
+  "lat": 37.7636722,
+  "lng": 30.5550569
+ },
+ {
+  "slug": "istanbul",
+  "ad": "İstanbul",
+  "bolge": "Marmara",
+  "lat": 41.006381,
+  "lng": 28.9758715
+ },
+ {
+  "slug": "izmir",
+  "ad": "İzmir",
+  "bolge": "Ege",
+  "lat": 38.4192537,
+  "lng": 27.128469
+ },
+ {
+  "slug": "kahramanmaras",
+  "ad": "Kahramanmaraş",
+  "bolge": "Akdeniz",
+  "lat": 37.5812744,
+  "lng": 36.927509
+ },
+ {
+  "slug": "karabuk",
+  "ad": "Karabük",
+  "bolge": "Karadeniz",
+  "lat": 41.1955402,
+  "lng": 32.6231154
+ },
+ {
+  "slug": "karaman",
+  "ad": "Karaman",
+  "bolge": "İç Anadolu",
+  "lat": 37.1808502,
+  "lng": 33.2194554
+ },
+ {
+  "slug": "kars",
+  "ad": "Kars",
+  "bolge": "Doğu Anadolu",
+  "lat": 40.6070761,
+  "lng": 43.0947521
+ },
+ {
+  "slug": "kastamonu",
+  "ad": "Kastamonu",
+  "bolge": "Karadeniz",
+  "lat": 41.3765359,
+  "lng": 33.7770087
+ },
+ {
+  "slug": "kayseri",
+  "ad": "Kayseri",
+  "bolge": "İç Anadolu",
+  "lat": 38.7219011,
+  "lng": 35.4873214
+ },
+ {
+  "slug": "kilis",
+  "ad": "Kilis",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 36.7165552,
+  "lng": 37.1146069
+ },
+ {
+  "slug": "kirikkale",
+  "ad": "Kırıkkale",
+  "bolge": "İç Anadolu",
+  "lat": 39.8410483,
+  "lng": 33.5058536
+ },
+ {
+  "slug": "kirklareli",
+  "ad": "Kırklareli",
+  "bolge": "Marmara",
+  "lat": 41.7370223,
+  "lng": 27.2235523
+ },
+ {
+  "slug": "kirsehir",
+  "ad": "Kırşehir",
+  "bolge": "İç Anadolu",
+  "lat": 39.1461142,
+  "lng": 34.1605587
+ },
+ {
+  "slug": "kocaeli",
+  "ad": "Kocaeli",
+  "bolge": "Marmara",
+  "lat": 40.7653892,
+  "lng": 29.9407361
+ },
+ {
+  "slug": "konya",
+  "ad": "Konya",
+  "bolge": "İç Anadolu",
+  "lat": 37.872734,
+  "lng": 32.4924376
+ },
+ {
+  "slug": "kutahya",
+  "ad": "Kütahya",
+  "bolge": "Ege",
+  "lat": 39.4199106,
+  "lng": 29.9857886
+ },
+ {
+  "slug": "malatya",
+  "ad": "Malatya",
+  "bolge": "Doğu Anadolu",
+  "lat": 38.3486769,
+  "lng": 38.3191313
+ },
+ {
+  "slug": "manisa",
+  "ad": "Manisa",
+  "bolge": "Ege",
+  "lat": 38.6125793,
+  "lng": 27.4333969
+ },
+ {
+  "slug": "mardin",
+  "ad": "Mardin",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.3132581,
+  "lng": 40.7354383
+ },
+ {
+  "slug": "mersin",
+  "ad": "Mersin",
+  "bolge": "Akdeniz",
+  "lat": 36.7978381,
+  "lng": 34.6298391
+ },
+ {
+  "slug": "mugla",
+  "ad": "Muğla",
+  "bolge": "Ege",
+  "lat": 37.2151784,
+  "lng": 28.363733
+ },
+ {
+  "slug": "mus",
+  "ad": "Muş",
+  "bolge": "Doğu Anadolu",
+  "lat": 38.7322221,
+  "lng": 41.4898925
+ },
+ {
+  "slug": "nevsehir",
+  "ad": "Nevşehir",
+  "bolge": "İç Anadolu",
+  "lat": 38.6250389,
+  "lng": 34.7150685
+ },
+ {
+  "slug": "nigde",
+  "ad": "Niğde",
+  "bolge": "İç Anadolu",
+  "lat": 37.969849,
+  "lng": 34.6764495
+ },
+ {
+  "slug": "ordu",
+  "ad": "Ordu",
+  "bolge": "Karadeniz",
+  "lat": 40.9852301,
+  "lng": 37.8797732
+ },
+ {
+  "slug": "osmaniye",
+  "ad": "Osmaniye",
+  "bolge": "Akdeniz",
+  "lat": 37.0733588,
+  "lng": 36.2507673
+ },
+ {
+  "slug": "rize",
+  "ad": "Rize",
+  "bolge": "Karadeniz",
+  "lat": 41.0248249,
+  "lng": 40.5199142
+ },
+ {
+  "slug": "sakarya",
+  "ad": "Sakarya",
+  "bolge": "Marmara",
+  "lat": 40.7726291,
+  "lng": 30.4038575
+ },
+ {
+  "slug": "samsun",
+  "ad": "Samsun",
+  "bolge": "Karadeniz",
+  "lat": 41.2946149,
+  "lng": 36.3320596
+ },
+ {
+  "slug": "sanliurfa",
+  "ad": "Şanlıurfa",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.1596239,
+  "lng": 38.791929
+ },
+ {
+  "slug": "siirt",
+  "ad": "Siirt",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.9273623,
+  "lng": 41.94218
+ },
+ {
+  "slug": "sinop",
+  "ad": "Sinop",
+  "bolge": "Karadeniz",
+  "lat": 42.0265798,
+  "lng": 35.1511512
+ },
+ {
+  "slug": "sirnak",
+  "ad": "Şırnak",
+  "bolge": "Güneydoğu Anadolu",
+  "lat": 37.5219577,
+  "lng": 42.4570311
+ },
+ {
+  "slug": "sivas",
+  "ad": "Sivas",
+  "bolge": "İç Anadolu",
+  "lat": 39.7503574,
+  "lng": 37.0145173
+ },
+ {
+  "slug": "tekirdag",
+  "ad": "Tekirdağ",
+  "bolge": "Marmara",
+  "lat": 40.9781214,
+  "lng": 27.5107799
+ },
+ {
+  "slug": "tokat",
+  "ad": "Tokat",
+  "bolge": "Karadeniz",
+  "lat": 40.3233534,
+  "lng": 36.552162
+ },
+ {
+  "slug": "trabzon",
+  "ad": "Trabzon",
+  "bolge": "Karadeniz",
+  "lat": 41.0054605,
+  "lng": 39.7301463
+ },
+ {
+  "slug": "tunceli",
+  "ad": "Tunceli",
+  "bolge": "Doğu Anadolu",
+  "lat": 39.1060641,
+  "lng": 39.5482693
+ },
+ {
+  "slug": "usak",
+  "ad": "Uşak",
+  "bolge": "Ege",
+  "lat": 38.6740401,
+  "lng": 29.4058419
+ },
+ {
+  "slug": "van",
+  "ad": "Van",
+  "bolge": "Doğu Anadolu",
+  "lat": 38.500875,
+  "lng": 43.3946051
+ },
+ {
+  "slug": "yalova",
+  "ad": "Yalova",
+  "bolge": "Marmara",
+  "lat": 40.6582529,
+  "lng": 29.2699916
+ },
+ {
+  "slug": "yozgat",
+  "ad": "Yozgat",
+  "bolge": "İç Anadolu",
+  "lat": 39.8221974,
+  "lng": 34.8080972
+ },
+ {
+  "slug": "zonguldak",
+  "ad": "Zonguldak",
+  "bolge": "Karadeniz",
+  "lat": 41.4526765,
+  "lng": 31.787598
+ }
+]

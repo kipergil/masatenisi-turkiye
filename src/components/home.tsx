@@ -1,0 +1,70 @@
+import { Feed, type View } from "@/components/feed";
+import { LinkGrid, Sss } from "@/components/sss";
+import { getIller, getKayitlar, getPages, tipSayim } from "@/lib/data";
+import { faqJsonLd, ilHref, listJsonLd, siteJsonLd, tipHref } from "@/lib/seo";
+import { BOLGELER, tipIndex } from "@/lib/tipler";
+
+const SSS = [
+  {
+    s: "Türkiye'de masa tenisi nerede oynanır?",
+    c: "Dört ana seçenek var: lisanslı sporcu yetiştiren kulüpler, saatlik masa kiralanan özel salonlar, belediye ve gençlik merkezlerinin kamu tesisleri, bir de masası olan kafe ve sosyal mekanlar. Bu rehber hepsini il ve ilçeye göre listeler.",
+  },
+  {
+    s: "Masa tenisine yeni başlıyorum, ilk adım ne olmalı?",
+    c: "Yaşadığınız ili seçip kulüplere ve kurs veren tesislere bakın. Düzenli antrenman istiyorsanız bir kulübe ya da belediye kursuna, kendi hızınızda ilerlemek istiyorsanız özel ders veren bir koça başvurabilirsiniz. Nereye gideceğinizden emin değilseniz ilinizdeki federasyon temsilciliği yönlendirebilir.",
+  },
+  {
+    s: "Masa tenisi lisansı nasıl çıkarılır?",
+    c: "Lisans işlemleri genellikle bir kulüp üzerinden ve il düzeyinde yürütülür. Gerekli belgeler ve dönem tarihleri değişebildiği için güncel koşulları kulübünüzden, ilinizdeki Türkiye Masa Tenisi Federasyonu (TMTF) temsilciliğinden ya da Gençlik ve Spor İl Müdürlüğü'nden öğrenin.",
+  },
+  {
+    s: "Buradaki bilgiler ne kadar güvenilir?",
+    c: "Kayıtlar herkese açık kaynaklardan derlendi ve her kaydın sayfasında kaynağı gösterilir. Kulüplerin büyük bölümü federasyon listesinden geldiği için adres ve telefonu eksiktir; saatler ve ücretler derlendiği tarihe aittir. Gitmeden önce arayarak doğrulayın.",
+  },
+];
+
+/** Ana sayfa ve /harita aynı içeriği paylaşır; `view` hangisinin önce görüneceğini seçer. */
+export async function Home({ view }: { view: View }) {
+  const [all, iller, pages] = await Promise.all([getKayitlar(), getIller(), getPages()]);
+  const sayim = tipSayim(all);
+  const n = (key: string) => all.filter((k) => k.tip === key).length;
+  const ilSayi = new Map<string, number>();
+  for (const k of all) ilSayi.set(k.ilSlug, (ilSayi.get(k.ilSlug) ?? 0) + 1);
+  const rehber = pages.filter((p) => p.tur === "rehber");
+  return (
+    <Feed
+      view={view}
+      nav={view}
+      h1={<>Türkiye&apos;de masa tenisi oynanan her yer, <em>tek yerde</em></>}
+      lead="Kulüpler, özel salonlar, belediye ve gençlik merkezi tesisleri, masası olan kafeler ve özel ders veren koçlar. 81 il, ilçe ilçe; arayın, süzün, haritada görün."
+      kpis={[
+        { num: all.length, label: "kayıt" },
+        { num: iller.length, label: "il", href: "/iller" },
+        { num: n("kulup"), label: "kulüp", href: "/kulupler" },
+        { num: n("koc"), label: "bireysel koç", href: "/koclar" },
+      ]}
+      list={all}
+      ssrLimit={60}
+      heading="Türkiye'de masa tenisi: tüm kayıtlar"
+      subheading={`${all.length} kayıt, ${iller.length} ilde`}
+      jsonLd={[...siteJsonLd(), listJsonLd("Türkiye'de masa tenisi oynanan yerler ve koçlar", all), faqJsonLd(SSS)]}
+    >
+      <h2>Türe göre keşfedin</h2>
+      <LinkGrid cat items={sayim.map((x) => ({ href: tipHref(x.tip), ad: x.tip.cogul, n: x.n, c: tipIndex(x.tip.key) }))} />
+      <h2>İl il masa tenisi</h2>
+      {BOLGELER.map((b) => (
+        <div key={b}>
+          <h3 className="bolge-h">{b}</h3>
+          <LinkGrid items={iller.filter((i) => i.bolge === b).map((i) => ({ href: ilHref(i.slug), ad: i.ad, n: ilSayi.get(i.slug) ?? 0 }))} />
+        </div>
+      ))}
+      {rehber.length ? (
+        <>
+          <h2>Masa tenisi rehberi</h2>
+          <LinkGrid items={rehber.map((p) => ({ href: `/rehber/${p.slug}`, ad: p.title }))} />
+        </>
+      ) : null}
+      <Sss items={SSS} />
+    </Feed>
+  );
+}
