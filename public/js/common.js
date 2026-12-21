@@ -78,5 +78,61 @@
     return loadSet(LEAFLET).then(function () { return withCluster ? loadSet(CLUSTER) : null; });
   }
 
-  window.TTT = { esc: esc, fold: fold, de: de, telHref: telHref, num: num, mesafe: mesafe, ICON: ICON, TILE: TILE, ATTR: ATTR, loadLeaflet: loadLeaflet };
+  // Çalışma saatleri: serbest metinden haftalık çizelge. Emin olunamayan metin için null döner (açık/kapalı denmez).
+  var GUN = { pzt: 0, sal: 1, "çar": 2, per: 3, cum: 4, cmt: 5, paz: 6 };
+  function gunler(spec) {
+    spec = spec.replace(/[,:]\s*$/, "").trim();
+    if (!spec || /^(her gün|günlük|her gün açık)$/.test(spec)) return [0, 1, 2, 3, 4, 5, 6];
+    if (spec === "hafta içi") return [0, 1, 2, 3, 4];
+    if (spec === "hafta sonu") return [5, 6];
+    var out = [], parts = spec.split(/\s*[,\/]\s*|\s+/).filter(Boolean);
+    for (var i = 0; i < parts.length; i++) {
+      var r = parts[i].split("-");
+      if (r.length > 2 || !(r[0] in GUN) || (r[1] && !(r[1] in GUN))) return null;
+      var a = GUN[r[0]], b = r[1] ? GUN[r[1]] : a;
+      for (var d = a; ; d = (d + 1) % 7) { out.push(d); if (d === b) break; }
+    }
+    return out;
+  }
+  function dk(t) { var m = t.split(/[:.]/); return +m[0] * 60 + +m[1]; }
+  function saatCizelge(metin) {
+    if (!metin) return null;
+    var s = metin.toLocaleLowerCase("tr").replace(/\([^)]*\)/g, " ").replace(/[–—]/g, "-").replace(/\s+/g, " ").trim();
+    if (/\bara\b|^site:/.test(s)) return null;
+    var hafta = [[], [], [], [], [], [], []], bulundu = false;
+    if (/24 saat/.test(s) && !/\d{1,2}[:.]\d{2}/.test(s) && !/\b(pzt|sal|çar|per|cum|cmt|paz)\b/.test(s)) {
+      return hafta.map(function () { return [[0, 1440]]; });
+    }
+    var seg = s.split(/\s*;\s*/);
+    for (var i = 0; i < seg.length; i++) {
+      var x = seg[i].replace(/^günlük,\s*/, "her gün ").trim();
+      if (!x) continue;
+      if (/^(maps|google|yandex)\b/.test(x)) continue;
+      var m = x.match(/^(.*?)\s*((?:\d{1,2}[:.]\d{2}\s*-\s*\d{1,2}[:.]\d{2}[\s,]*)+)$/), g, araliklar = [];
+      if (m) {
+        g = gunler(m[1]);
+        m[2].replace(/(\d{1,2}[:.]\d{2})\s*-\s*(\d{1,2}[:.]\d{2})/g, function (_, a, b) {
+          var A = dk(a), B = dk(b); if (B <= A) B += 1440; araliklar.push([A, B]); return "";
+        });
+      } else if ((m = x.match(/^(.*?)\s*24 saat( açık)?$/))) {
+        g = gunler(m[1]); araliklar.push([0, 1440]);
+      } else return null;
+      if (!g) return null;
+      g.forEach(function (d) { hafta[d] = hafta[d].concat(araliklar); });
+      bulundu = true;
+    }
+    return bulundu ? hafta : null;
+  }
+  var IST = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  var WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+  /** true: şu an açık, false: kapalı, null: saat bilgisi yok ya da okunamadı. Saat Türkiye saatine göre. */
+  function acikMi(metin, simdi) {
+    var h = Array.isArray(metin) ? metin : saatCizelge(metin);
+    if (!h) return null;
+    var p = {}; IST.formatToParts(simdi || new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var d = WD[p.weekday], m = +p.hour * 60 + +p.minute, dun = (d + 6) % 7;
+    return h[d].some(function (r) { return m >= r[0] && m < r[1]; }) || h[dun].some(function (r) { return r[1] > 1440 && m < r[1] - 1440; });
+  }
+
+  window.TTT = { esc: esc, fold: fold, de: de, telHref: telHref, num: num, mesafe: mesafe, ICON: ICON, TILE: TILE, ATTR: ATTR, loadLeaflet: loadLeaflet, saatCizelge: saatCizelge, acikMi: acikMi };
 })();

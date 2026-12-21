@@ -18,12 +18,14 @@
     ["onerilen", "Önerilen (bilgisi en dolu)"], ["ad", "Ada göre (A–Z)"], ["il", "İl ve ilçeye göre"],
     ["puan", "Google puanına göre"], ["yorum", "Yorum sayısına göre"], ["yakin", "Bana en yakın"]
   ];
+  // Liste ve harita yan yana yalnızca geniş ekranda.
+  var GENIS = window.matchMedia("(min-width: 1100px)");
   var BOLGELER = ["Marmara", "Ege", "Akdeniz", "İç Anadolu", "Karadeniz", "Doğu Anadolu", "Güneydoğu Anadolu"];
 
   var ALL = [], TIPLER = [], TIP = {}, TIP_BY_SLUG = {};
   var state = {
     tip: root.dataset.tip || "", il: root.dataset.il || "", ilce: root.dataset.ilce || "", bolge: "",
-    q: "", etiket: [], tel: false, adres: false, kesin: false, puan: false,
+    q: "", etiket: [], tel: false, adres: false, kesin: false, puan: false, acik: false,
     sirala: "onerilen", view: root.dataset.view === "harita" ? "harita" : "liste", limit: PAGE, konum: null
   };
   var scope = { tip: state.tip, il: state.il, ilce: state.ilce };
@@ -40,9 +42,10 @@
     if (p.get("ilce") && state.il) state.ilce = p.get("ilce");
     if (p.get("etiket")) state.etiket = p.get("etiket").split(",").filter(function (e) { return ETIKETLER.some(function (x) { return x[0] === e; }); });
     state.tel = p.get("tel") === "1"; state.adres = p.get("adres") === "1";
-    state.kesin = p.get("kesin") === "1"; state.puan = p.get("puan") === "4";
+    state.kesin = p.get("kesin") === "1"; state.puan = p.get("puan") === "4"; state.acik = p.get("acik") === "1";
     if (SIRALAR.some(function (s) { return s[0] === p.get("sirala") && s[0] !== "yakin"; })) state.sirala = p.get("sirala");
     if (p.get("gorunum") === "harita") state.view = "harita";
+    if (p.get("gorunum") === "ikisi" && GENIS.matches) state.view = "ikisi";
   })();
 
   function basePath() {
@@ -66,8 +69,10 @@
     if (state.adres) p.set("adres", "1");
     if (state.kesin) p.set("kesin", "1");
     if (state.puan) p.set("puan", "4");
+    if (state.acik) p.set("acik", "1");
     if (state.sirala !== "onerilen" && state.sirala !== "yakin") p.set("sirala", state.sirala);
     if (state.view === "harita" && path !== "/harita") p.set("gorunum", "harita");
+    if (state.view === "ikisi") p.set("gorunum", "ikisi");
     var qs = p.toString();
     history.replaceState(null, "", path + (qs ? "?" + qs : "") + location.hash);
   }
@@ -76,6 +81,7 @@
   function prepare(list) {
     list.forEach(function (k, i) {
       k._i = i;
+      k._saat = C.saatCizelge(k.saatler);
       k._hay = fold([k.ad, k.il, k.ilce, k.bolge, k.adres, k.hizmetler, k.kocAdlari, k.yasSeviye, TIP[k.tip].ad].join(" "));
     });
     return list;
@@ -96,6 +102,7 @@
       if (state.adres && !k.adres) return false;
       if (state.kesin && k.hassasiyet !== "adres") return false;
       if (state.puan && !(k.puan >= 4)) return false;
+      if (state.acik && k._acik !== true) return false;
       for (var i = 0; i < etiket.length; i++) if (k.etiketler.indexOf(etiket[i]) < 0) return false;
       for (var j = 0; j < words.length; j++) if (k._hay.indexOf(words[j]) < 0) return false;
       return true;
@@ -125,81 +132,110 @@
   function kucukBas(s) { return /^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLocaleLowerCase("tr") + s.slice(1) : s; }
   function plural(n, w) { return n + " " + w; }
 
-  // ---------- filtreler ----------
-  function chip(attrs, label, n, on, cls, lead) {
-    return '<a class="chip ' + (cls || "") + '" ' + attrs + ' role="button" aria-pressed="' + on + '">' + (lead || "") +
-      '<span>' + esc(label) + '</span>' + (n != null ? '<span class="count">' + n + '</span>' : "") +
-      '<span class="x" aria-hidden="true">✕</span>' + (on ? '<span class="visually-hidden">(seçili, kaldırmak için basın)</span>' : "") + '</a>';
-  }
-  function select(id, label, opts, val, set) {
-    var h = '<div class="menu' + (set ? " is-set" : "") + '"><span class="mdot" aria-hidden="true"></span>' +
-      '<label for="' + id + '" class="visually-hidden">' + label + '</label><select id="' + id + '"' + (opts.disabled ? " disabled" : "") + '>';
+  // ---------- filtreler: açılır menüler ----------
+  var BILGI = [["tel", "Telefonu olanlar"], ["adres", "Adresi olanlar"], ["kesin", "Haritada kesin konumu olanlar"], ["puan", "Google puanı 4 ve üzeri"]];
+  var SIRA_KISA = { onerilen: "Önerilen", ad: "A–Z", il: "İle göre", puan: "Puana göre", yorum: "Yoruma göre", yakin: "En yakın" };
+  var openDD = null;
+  function select(id, label, opts, val) {
+    var h = '<label class="dd-field"><span>' + label + '</span><span class="dd-select"><select id="' + id + '"' + (opts.disabled ? " disabled" : "") + '>';
     opts.list.forEach(function (o) { h += '<option value="' + esc(o[0]) + '"' + (o[0] === val ? " selected" : "") + '>' + esc(o[1]) + '</option>'; });
-    return h + '</select>' + ICON.chev + (opts.clear ? '<button type="button" class="icon-btn" data-clear="' + opts.clear + '" aria-label="' + label + ' filtresini kaldır">' + ICON.x + '</button>' : "") + '</div>';
+    return h + '</select>' + ICON.chev + '</span></label>';
   }
-  var advOpen = false;
+  function opt(attrs, label, n, on, kind, cls, lead) {
+    return '<button type="button" class="opt ' + (kind || "") + " " + (cls || "") + '" ' + attrs + ' role="' + (kind === "check" ? "menuitemcheckbox" : "menuitemradio") + '" aria-checked="' + on + '">' +
+      (lead || '<span class="box" aria-hidden="true"></span>') + '<span class="opt-l">' + esc(label) + '</span>' + (n != null ? '<span class="count">' + n + '</span>' : "") + '</button>';
+  }
+  /** face: düğmede görünen kısa metin (seçim varsa yalnızca seçilen değer). */
+  function dd(key, label, value, set, panel, cls, face) {
+    face = face || '<span class="dd-l">' + esc(value || label) + '</span>';
+    return '<details class="dd' + (set ? " is-set" : "") + (cls ? " " + cls : "") + '" data-dd="' + key + '"' + (openDD === key ? " open" : "") + '>' +
+      '<summary class="dd-btn" aria-label="' + esc(label + (value ? ": " + value : "")) + '">' + (set && set !== true ? set : "") + face + ICON.chev + '</summary>' +
+      '<div class="dd-panel" role="menu" aria-label="' + esc(label) + '"><div class="dd-head"><b>' + esc(label) + '</b><button type="button" class="icon-btn" data-dd-close="1" aria-label="Kapat">' + ICON.x + '</button></div>' + panel + '</div></details>';
+  }
+  function ozellikSayisi() { return state.etiket.length + (state.tel ? 1 : 0) + (state.adres ? 1 : 0) + (state.kesin ? 1 : 0) + (state.puan ? 1 : 0) + (state.acik ? 1 : 0); }
   function renderFilters() {
     var box = document.getElementById("filters");
+    // Tür
     var tipBase = filtered({ tip: "" });
-    var h = '<div class="chips" role="group" aria-label="Tür">';
+    var tp = opt('data-tip=""', KAPSAM ? "Kurs ve ders verenlerin hepsi" : "Tüm türler", tipBase.length, !state.tip, "radio");
     TIPLER.forEach(function (t, i) {
       var n = tipBase.filter(function (k) { return k.tip === t.key; }).length;
-      var href = KAPSAM ? basePath() + "?tur=" + t.key : state.il ? "/" + t.slug + "/" + state.il : "/" + t.slug;
-      h += chip('href="' + href + '" data-tip="' + t.key + '"', t.ad, n, state.tip === t.key, "cat cat-" + i, '<span class="dot" aria-hidden="true"></span>');
+      if (!n && state.tip !== t.key) return;
+      tp += opt('data-tip="' + t.key + '"', t.ad, n, state.tip === t.key, "radio", "cat-" + i, '<span class="dot" aria-hidden="true"></span>');
     });
-    h += '</div>';
+    var tipSet = state.tip ? '<span class="dot" style="background:var(--c' + TIP[state.tip].c + ')" aria-hidden="true"></span>' : false;
+    var h = dd("tur", "Tür", state.tip ? TIP[state.tip].ad : "", tipSet, '<div class="opts">' + tp + '</div>');
 
+    // Konum
     var bolgeBase = filtered({ bolge: "", il: "", ilce: "" });
     var ilBase = filtered({ il: "", ilce: "" });
     var iller = tally(ilBase, "ilSlug", "il").sort(function (a, b) { return tr.compare(a.ad, b.ad); });
     if (state.il && !iller.some(function (x) { return x.key === state.il; })) iller.push({ key: state.il, ad: ilAd(state.il), n: 0 });
     var ilceler = state.il ? tally(filtered({ ilce: "" }), "ilceSlug", "ilce").sort(function (a, b) { return tr.compare(a.ad, b.ad); }) : [];
     if (state.ilce && !ilceler.some(function (x) { return x.key === state.ilce; })) ilceler.push({ key: state.ilce, ad: ilceAd(state.il, state.ilce), n: 0 });
-
-    h += '<div class="menus">';
-    h += select("bolge-sel", "Bölge", {
-      clear: "bolge", disabled: !!state.il,
-      list: [["", "Tüm bölgeler"]].concat(BOLGELER.map(function (b) {
+    var kp = select("il-sel", "İl", {
+      list: [["", "Tüm iller (" + ilBase.length + ")"]].concat(iller.map(function (x) { return [x.key, x.ad + " (" + x.n + ")"]; }))
+    }, state.il);
+    kp += select("ilce-sel", "İlçe", {
+      disabled: !state.il || !ilceler.length,
+      list: [["", !state.il ? "Önce il seçin" : ilceler.length ? "Tüm ilçeler" : "İlçe bilgisi yok"]].concat(ilceler.map(function (x) { return [x.key, x.ad + " (" + x.n + ")"]; }))
+    }, state.ilce);
+    kp += select("bolge-sel", "Bölge", {
+      disabled: !!state.il,
+      list: [["", state.il ? "İl seçiliyken kullanılmaz" : "Tüm bölgeler"]].concat(BOLGELER.map(function (b) {
         return [b, b + " (" + bolgeBase.filter(function (k) { return k.bolge === b; }).length + ")"];
       }))
-    }, state.il ? "" : state.bolge, !state.il && state.bolge);
-    h += select("il-sel", "İl", {
-      clear: "il",
-      list: [["", "Tüm iller (" + ilBase.length + ")"]].concat(iller.map(function (x) { return [x.key, x.ad + " (" + x.n + ")"]; }))
-    }, state.il, state.il);
-    h += select("ilce-sel", "İlçe", {
-      clear: "ilce", disabled: !state.il || !ilceler.length,
-      list: [["", !state.il ? "İlçe (önce il seçin)" : ilceler.length ? "Tüm ilçeler" : "İlçe bilgisi yok"]].concat(ilceler.map(function (x) { return [x.key, x.ad + " (" + x.n + ")"]; }))
-    }, state.ilce, state.ilce);
-    h += select("sira-sel", "Sıralama", { list: SIRALAR }, state.sirala, false).replace('class="menu', 'class="menu sort-menu');
-    h += '</div>';
+    }, state.il ? "" : state.bolge);
+    kp += '<div class="dd-foot">' + (state.il || state.bolge ? '<button type="button" class="style-toggle" data-clear="il">Konumu kaldır</button>' : "<span></span>") +
+      '<button type="button" class="opt-near' + (state.sirala === "yakin" ? " on" : "") + '" data-near="1" aria-pressed="' + (state.sirala === "yakin") + '">' + ICON.near + '<span>Bana en yakın</span></button></div>';
+    var yer = state.il ? (state.ilce ? ilceAd(state.il, state.ilce) + ", " : "") + ilAd(state.il) : state.bolge;
+    h += dd("konum", "Konum", yer, !!yer, kp);
 
-    var advCount = state.etiket.length + (state.tel ? 1 : 0) + (state.adres ? 1 : 0) + (state.kesin ? 1 : 0) + (state.puan ? 1 : 0);
-    h += '<div class="adv-bar"><button type="button" class="style-toggle" id="adv-toggle" aria-expanded="' + advOpen + '" aria-controls="adv">' +
-      (advOpen ? "Gelişmiş aramayı gizle" : "Gelişmiş arama") + (advCount ? " (" + advCount + " filtre)" : "") + '</button>' +
-      '<button type="button" class="chip near' + (state.sirala === "yakin" ? " on" : "") + '" data-near="1" aria-pressed="' + (state.sirala === "yakin") + '">' + ICON.near + '<span>Bana en yakın</span></button>' +
-      (anyFilter() ? '<button type="button" class="style-toggle" data-reset="1">Filtreleri temizle</button>' : "") + '</div>';
-    h += '<div id="adv"' + (advOpen ? "" : " hidden") + '><p class="adv-label">Hizmet</p><div class="chips wrap-chips" role="group" aria-label="Hizmet">';
+    // Özellikler: hizmet + bilgi + şimdi açık
+    var op = '<p class="dd-label">Hizmet</p><div class="opts">';
     ETIKETLER.forEach(function (e) {
       var on = state.etiket.indexOf(e[0]) >= 0;
       var n = filtered({ etiket: on ? state.etiket : state.etiket.concat([e[0]]) }).length;
-      h += chip('href="#" data-etiket="' + e[0] + '"', e[1], n, on);
+      if (!n && !on) return;
+      op += opt('data-etiket="' + e[0] + '"', e[1], n, on, "check");
     });
-    h += '</div><p class="adv-label">Bilgi</p><div class="chips wrap-chips" role="group" aria-label="Bilgi">';
-    [["tel", "Telefonu olanlar"], ["adres", "Adresi olanlar"], ["kesin", "Haritada kesin konumu olanlar"], ["puan", "Google puanı 4 ve üzeri"]].forEach(function (f) {
-      h += chip('href="#" data-flag="' + f[0] + '"', f[1], null, state[f[0]]);
-    });
-    h += '</div></div>';
+    op += '</div><p class="dd-label">Bilgi</p><div class="opts">';
+    var acikN = ALL.filter(function (k) { return k._acik === true; }).length;
+    op += opt('data-flag="acik"', "Şu an açık", acikN, state.acik, "check");
+    BILGI.forEach(function (f) { op += opt('data-flag="' + f[0] + '"', f[1], null, state[f[0]], "check"); });
+    op += '</div><p class="dd-note">“Şu an açık”, saatleri bilinen ' + ALL.filter(function (k) { return k._saat; }).length + ' kayda göre ve Türkiye saatiyle hesaplanır.</p>';
+    var oz = ozellikSayisi();
+    h += dd("ozellik", "Özellikler", oz ? oz + " seçili" : "", oz > 0, op, "dd-count",
+      '<span class="dd-l">Özellikler</span>' + (oz ? '<span class="dd-n">' + oz + '</span>' : ""));
+
+    // Sıralama
+    var sp = '<div class="opts">';
+    SIRALAR.forEach(function (x) { sp += opt('data-sira="' + x[0] + '"', x[1], null, state.sirala === x[0], "radio"); });
+    sp += '</div>';
+    h += dd("sira", "Sıralama", SIRA_KISA[state.sirala], state.sirala !== "onerilen", sp, "dd-sort",
+      '<span class="dd-l">' + (state.sirala === "onerilen" ? "Sırala" : esc(SIRA_KISA[state.sirala])) + '</span>');
     box.innerHTML = h;
-    var nSec = (state.tip && state.tip !== scope.tip ? 1 : 0) + (state.il && state.il !== scope.il ? 1 : 0) + (state.ilce && state.ilce !== scope.ilce ? 1 : 0) +
-      (state.bolge ? 1 : 0) + advCount + (state.sirala !== "onerilen" ? 1 : 0);
-    var lbl = document.getElementById("filters-toggle-label");
-    if (lbl) lbl.textContent = nSec ? "Süzgeçler (" + nSec + ")" : "Süzgeçler";
-    // Gelişmiş arama açıkken filtre alanı uzar; ekranı kaplamasın diye yapışkanlığı bırakır.
-    document.getElementById("controls").classList.toggle("is-open", advOpen);
+    document.getElementById("controls").classList.toggle("menu-open", !!openDD);
+
+    // Seçili özellikler: kaldırılabilir küçük etiketler (alt satırda, kaydırma çubuğu yok, sığmazsa alta geçer)
+    var pills = [];
+    state.etiket.forEach(function (e) { var x = ETIKETLER.filter(function (y) { return y[0] === e; })[0]; pills.push(['data-etiket="' + e + '"', x[1]]); });
+    if (state.acik) pills.push(['data-flag="acik"', "Şu an açık"]);
+    BILGI.forEach(function (f) { if (state[f[0]]) pills.push(['data-flag="' + f[0] + '"', f[1]]); });
+    var pb = document.getElementById("pills");
+    if (pb) {
+      pb.innerHTML = pills.map(function (p) {
+        return '<button type="button" class="pill" ' + p[0] + ' aria-label="' + esc(p[1]) + ' süzgecini kaldır">' + esc(p[1]) + ICON.x + '</button>';
+      }).join("") + (extraFilter() ? '<button type="button" class="style-toggle" data-reset="scope">Süzgeçleri temizle</button>' : "");
+      pb.hidden = !pills.length && !extraFilter();
+    }
+  }
+  /** Sayfanın kendi kapsamı dışında seçilmiş bir şey var mı? */
+  function extraFilter() {
+    return state.tip !== scope.tip || state.il !== scope.il || state.ilce !== scope.ilce || state.bolge || state.q || ozellikSayisi() || state.sirala !== "onerilen";
   }
   function anyFilter() {
-    return state.tip || state.il || state.bolge || state.q || state.etiket.length || state.tel || state.adres || state.kesin || state.puan;
+    return state.tip || state.il || state.bolge || state.q || ozellikSayisi();
   }
 
   // ---------- başlık ----------
@@ -261,12 +297,14 @@
         '<span class="visually-hidden">Konum: </span><span>' + esc(yer) + '</span></a>' +
         (d != null ? '<span class="dist">' + (k.hassasiyet === "adres" ? "" : "≈ ") + C.num(d < 10 ? d.toFixed(1) : Math.round(d)) + ' km</span>' : "") + '</p>' +
       '<div class="row-when"><span class="tag">' + esc(TIP[k.tip].ad) + '</span>' +
+        (k._acik === true ? '<span class="open-now">Şu an açık</span>' : "") +
         (k.puan != null ? '<span class="row-rate" title="Google puanı">' + ICON.star + C.num(k.puan) + (k.yorum != null ? ' <small>(' + k.yorum + ')</small>' : "") + '</span>' : "") + '</div>' +
       '<div class="row-body">' +
         '<h3 class="row-title"><a href="' + href(k) + '">' + esc(k.ad) + '</a></h3>' +
         (k.adres ? '<p class="row-venue"><span>' + esc(k.adres) + '</span></p>' : "") +
         (k.hizmetler ? '<p class="row-span">' + esc(clip(k.hizmetler.split(";").map(function (x) { return x.trim(); }).filter(Boolean).join(" · "), 140)) + '</p>' : "") +
         (facts.length ? '<ul class="facts">' + facts.join("") + '</ul>' : "") +
+        tamlik(k) +
         '<div class="actions">' +
           (tel ? '<a class="btn" href="' + tel + '">' + ICON.phone + '<span class="long">' + esc(k.telefon.split(/[;,]/)[0].trim()) + '</span><span class="short">Ara</span></a>' : "") +
           (k.lat != null ? '<button type="button" class="btn" data-pin="' + esc(k.slug) + '">' + ICON.pin + '<span class="long">Haritada göster</span><span class="short">Harita</span></button>' : "") +
@@ -274,6 +312,15 @@
         '</div>' +
       '</div>' +
     '</article>';
+  }
+  // Bilgi tamlığı: hangi temel bilgilerin kayıtlı olduğunu tek satırda gösterir.
+  var TAM = [["telefon", "Telefon"], ["adres", "Adres"], ["saatler", "Saatler"], ["ucret", "Ücret"], ["web", "Web / Instagram"]];
+  function tamlik(k) {
+    var var_ = TAM.filter(function (x) { return x[0] === "web" ? k.web || k.instagram : k[x[0]]; });
+    return '<p class="tam" title="Kayıtlı bilgiler"><span class="tam-bar" aria-hidden="true">' +
+      TAM.map(function (x) { return '<i' + (var_.indexOf(x) >= 0 ? ' class="on"' : "") + '></i>'; }).join("") + '</span>' +
+      '<span class="tam-l">Bilgi ' + var_.length + '/' + TAM.length + '</span><span class="visually-hidden">: ' +
+      (var_.length ? esc(var_.map(function (x) { return x[1]; }).join(", ")) + " var" : "temel bilgi yok") + '</span></p>';
   }
   function emptyHTML() {
     return '<div class="empty"><p>Bu filtrelere uyan kayıt yok. Daha geniş bir bölge ya da başka bir tür deneyin.</p>' +
@@ -329,7 +376,7 @@
         mapLoading = true;
         C.loadLeaflet(true).then(function () {
           mapLoading = false; note.textContent = "";
-          if (state.view === "harita") { pendingFocus = focusSlug || pendingFocus; render(); }
+          if (state.view !== "liste") { pendingFocus = focusSlug || pendingFocus; render(); }
         }, function () {
           mapLoading = false;
           note.textContent = "Harita yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.";
@@ -394,6 +441,9 @@
   // ---------- çizim ----------
   var pendingFocus = null;
   function render() {
+    var now = new Date();
+    ALL.forEach(function (k) { k._acik = k._saat ? C.acikMi(k._saat, now) : null; });
+    if (state.view === "ikisi" && !GENIS.matches) state.view = "liste";
     var list = sorted(filtered());
     renderFilters();
     renderHeading(list);
@@ -402,10 +452,12 @@
       var on = (a.dataset.nav === "harita" && state.view === "harita") || (a.dataset.nav === "liste" && state.view === "liste" && !scope.tip && !scope.il);
       if (a.dataset.nav === "harita" || a.dataset.nav === "liste") { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
     });
-    document.getElementById("view-list").hidden = state.view !== "liste";
-    document.getElementById("view-map").hidden = state.view !== "harita";
-    if (state.view === "liste") renderList(list);
-    else { renderMap(list, pendingFocus); pendingFocus = null; }
+    var ikisi = state.view === "ikisi";
+    root.classList.toggle("split", ikisi);
+    document.getElementById("view-list").hidden = state.view === "harita";
+    document.getElementById("view-map").hidden = state.view === "liste";
+    if (state.view !== "harita") renderList(list);
+    if (state.view !== "liste") { renderMap(list, pendingFocus); pendingFocus = null; }
     document.getElementById("q-clear").hidden = !state.q;
     writeURL();
   }
@@ -441,32 +493,45 @@
         change(function () { state.view = t.dataset.nav; if (t.dataset.nav === "liste") resetAll(); });
         toResults(); return;
       }
-      if (t.dataset.tip !== undefined && t.matches(".chip")) {
-        if (mod) return;
+      if (t.dataset.ddClose) { openDD = null; t.closest("details").open = false; return; }
+      if (t.dataset.tip !== undefined && t.matches(".opt")) {
+        if (mod && t.tagName === "A") return;
         ev.preventDefault();
         var key = t.dataset.tip;
-        change(function () { state.tip = state.tip === key ? "" : key; }, '.chip[data-tip="' + key + '"]'); return;
+        openDD = null;
+        change(function () { state.tip = key; }, '[data-dd="tur"] > summary'); return;
+      }
+      if (t.dataset.sira) {
+        var sr = t.dataset.sira;
+        openDD = null;
+        if (sr === "yakin") { nearMe(); return; }
+        change(function () { state.sirala = sr; }, '[data-dd="sira"] > summary'); return;
       }
       if (t.dataset.etiket) {
         ev.preventDefault();
         var e = t.dataset.etiket;
-        change(function () { var i = state.etiket.indexOf(e); if (i >= 0) state.etiket.splice(i, 1); else state.etiket.push(e); }, '.chip[data-etiket="' + e + '"]'); return;
+        var inPill = t.classList.contains("pill");
+        change(function () { var i = state.etiket.indexOf(e); if (i >= 0) state.etiket.splice(i, 1); else state.etiket.push(e); }, inPill ? '[data-dd="ozellik"] > summary' : '.opt[data-etiket="' + e + '"]'); return;
       }
       if (t.dataset.flag) {
         ev.preventDefault();
         var f = t.dataset.flag;
-        change(function () { state[f] = !state[f]; }, '.chip[data-flag="' + f + '"]'); return;
+        var inPill2 = t.classList.contains("pill");
+        change(function () { state[f] = !state[f]; }, inPill2 ? '[data-dd="ozellik"] > summary' : '.opt[data-flag="' + f + '"]'); return;
       }
-      if (t.id === "adv-toggle") { advOpen = !advOpen; render(); document.getElementById("adv-toggle").focus(); return; }
       if (t.dataset.near) {
         if (state.sirala === "yakin") { change(function () { state.sirala = "onerilen"; }, "[data-near]"); return; }
-        nearMe(); return;
+        openDD = null; nearMe(); return;
       }
       if (t.dataset.clear) {
         var c = t.dataset.clear;
         change(function () {
-          if (c === "il") { state.il = ""; state.ilce = ""; } else if (c === "ilce") state.ilce = ""; else state.bolge = "";
-        }, "#" + c + "-sel"); return;
+          if (c === "il") { state.il = ""; state.ilce = ""; state.bolge = ""; } else if (c === "ilce") state.ilce = ""; else state.bolge = "";
+        }, "#il-sel"); return;
+      }
+      if (t.dataset.reset === "scope") {
+        qInput.value = "";
+        change(function () { resetAll(); state.tip = scope.tip; state.il = scope.il; state.ilce = scope.ilce; }); return;
       }
       if (t.dataset.reset) { qInput.value = ""; change(resetAll); return; }
       if (t.dataset.more) { state.limit += PAGE * 2; render(); return; }
@@ -477,8 +542,13 @@
         toResults(); return;
       }
       if (t.dataset.pin) {
-        pendingFocus = t.dataset.pin; state.view = "harita"; render();
-        root.scrollIntoView({ block: "start" });
+        if (state.view === "ikisi" && cluster && markerBySlug[t.dataset.pin]) {
+          var mk = markerBySlug[t.dataset.pin];
+          cluster.zoomToShowLayer(mk, function () { mk.openPopup(); });
+          return;
+        }
+        pendingFocus = t.dataset.pin; state.view = state.view === "ikisi" ? "ikisi" : "harita"; render();
+        if (state.view === "harita") root.scrollIntoView({ block: "start" });
       }
     });
     document.addEventListener("change", function (ev) {
@@ -486,12 +556,53 @@
       if (id === "bolge-sel") change(function () { state.bolge = v; }, "#bolge-sel");
       if (id === "il-sel") change(function () { state.il = v; state.ilce = ""; if (v) state.bolge = ""; }, "#il-sel");
       if (id === "ilce-sel") change(function () { state.ilce = v; }, "#ilce-sel");
-      if (id === "sira-sel") { if (v === "yakin") nearMe(); else change(function () { state.sirala = v; }, "#sira-sel"); }
     });
+  }
+  // Açılır menüler: aynı anda yalnızca biri açık; dışarı tıklayınca ya da Esc ile kapanır.
+  function bindMenus() {
+    document.addEventListener("toggle", function (ev) {
+      var d = ev.target;
+      if (!d.matches || !d.matches("#filters details.dd")) return;
+      if (d.open) {
+        openDD = d.dataset.dd || null;
+        document.querySelectorAll("#filters details.dd[open]").forEach(function (o) { if (o !== d) o.open = false; });
+      } else if (openDD === d.dataset.dd) openDD = null;
+      document.getElementById("controls").classList.toggle("menu-open", !!document.querySelector("#filters details.dd[open]"));
+    }, true);
+    document.addEventListener("click", function (ev) {
+      // Tıklanan öğe yeniden çizimde DOM'dan çıkmışsa menünün içindendir.
+      if (!document.contains(ev.target) || ev.target.closest("#filters details.dd")) return;
+      document.querySelectorAll("#filters details.dd[open]").forEach(function (o) { o.open = false; });
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape") return;
+      var o = document.querySelector("#filters details.dd[open]");
+      if (o) { o.open = false; o.querySelector("summary").focus(); }
+    });
+  }
+  // Süzgeç çubuğu: aşağı kaydırırken çekilir, yukarı kaydırınca geri gelir; menü açıkken yerinde kalır.
+  function smartSticky() {
+    var ctl = document.getElementById("controls");
+    if (!ctl) return;
+    var last = window.scrollY, ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY, top = ctl.parentElement ? 0 : 0;
+        var stuck = ctl.getBoundingClientRect().top <= 0 && y > 200;
+        if (!stuck || ctl.classList.contains("menu-open")) ctl.classList.remove("tucked");
+        else if (y > last + 6) ctl.classList.add("tucked");
+        else if (y < last - 6) ctl.classList.remove("tucked");
+        ctl.classList.toggle("stuck", stuck);
+        last = y; ticking = false;
+      });
+    }, { passive: true });
+    ctl.addEventListener("focusin", function () { ctl.classList.remove("tucked"); });
   }
   function resetAll() {
     state.tip = ""; state.il = ""; state.ilce = ""; state.bolge = ""; state.q = ""; state.etiket = [];
-    state.tel = state.adres = state.kesin = state.puan = false; state.sirala = "onerilen";
+    state.tel = state.adres = state.kesin = state.puan = state.acik = false; state.sirala = "onerilen";
   }
   function nearMe() {
     var sub = document.getElementById("subheading");
@@ -513,20 +624,19 @@
     ALL = prepare(d.kayitlar || []);
     if (!TIP[state.tip]) state.tip = "";
     bind();
+    bindMenus();
     render();
-    // Dar ekranda süzgeç çekmecesi: yalnızca betik çalışınca katlanır, yoksa süzgeçler açık kalır.
-    var ctl = document.getElementById("controls"), tg = document.getElementById("filters-toggle");
-    if (ctl && tg) {
-      ctl.classList.add("has-drawer");
-      tg.hidden = false;
-      tg.addEventListener("click", function () {
-        var open = !ctl.classList.contains("filters-open");
-        ctl.classList.toggle("filters-open", open);
-        tg.setAttribute("aria-expanded", String(open));
-      });
+    var wide = document.querySelector('[data-view="ikisi"]');
+    function syncWide() {
+      if (wide) wide.hidden = !GENIS.matches;
+      if (!GENIS.matches && state.view === "ikisi") change(function () { state.view = "liste"; });
     }
+    syncWide();
+    if (GENIS.addEventListener) GENIS.addEventListener("change", syncWide);
+    smartSticky();
     root.dataset.ready = "1";
-  }).catch(function () {
+  }).catch(function (err) {
+    if (window.console) console.error(err);
     // Sunucunun gönderdiği liste yerinde kalır; yalnızca filtreler çalışmaz.
     var box = document.getElementById("filters");
     if (box) box.insertAdjacentHTML("beforeend", '<p class="map-note">Filtreler yüklenemedi. Sayfayı yenilemeyi deneyin.</p>');

@@ -15,6 +15,8 @@ export interface FeedProps {
   h1: React.ReactNode;
   lead: string;
   crumbs?: { name: string; path?: string }[];
+  /** Kahraman alanında başlığın altındaki ek içerik (ana sayfadaki arama formu) */
+  heroExtra?: React.ReactNode;
   /** Büyük kahraman alanındaki sayılar (yalnızca ana sayfa) */
   kpis?: { num: number; label: string; href?: string }[];
   /** Kapsamdaki kayıtlar, önerilen sırada */
@@ -66,6 +68,7 @@ export function Feed(p: FeedProps) {
             {p.crumbs ? <Crumbs items={p.crumbs} /> : null}
             <h1 className="hero-title">{p.h1}</h1>
             <p className="tagline">{p.lead}</p>
+            {p.heroExtra}
             {p.kpis ? (
               <ul className="kpis" aria-label="Bir bakışta">
                 {p.kpis.map((k) => (
@@ -93,26 +96,33 @@ export function Feed(p: FeedProps) {
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
               </button>
             </div>
+            {/* Süzgeçler açılır menülerde: Tür, Konum, Özellikler, Sırala. Betik yoksa Tür menüsü
+                <details> olarak yine açılır ve tür sayfalarına düz bağlantı verir. */}
+            <div className="filters" id="filters">
+              <details className="dd" data-dd="tur">
+                <summary className="dd-btn">Tür</summary>
+                <div className="dd-panel">
+                  {TIPLER.map((t) => (
+                    <a className={`opt cat-${tipIndex(t.key)}`} href={scope.kapsam ? `${kursHref(scope.il)}?tur=${t.key}` : scope.il ? `/${t.slug}/${scope.il}` : `/${t.slug}`} aria-current={scope.tip === t.key ? "page" : undefined} key={t.key}>
+                      <span className="dot" aria-hidden="true" /><span>{t.ad}</span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+            </div>
             <div className="seg" role="group" aria-label="Görünüm">
-              <button type="button" data-view="liste" aria-pressed={p.view === "liste"}>Liste</button>
-              <button type="button" data-view="harita" aria-pressed={p.view === "harita"}>Harita</button>
-            </div>
-            {/* Dar ekranda süzgeçler bu düğmenin arkasında katlanır; app.js açar ve seçili süzgeç sayısını yazar. */}
-            <button type="button" className="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters" hidden>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-              <span id="filters-toggle-label">Süzgeçler</span>
-            </button>
-          </div>
-          <div className="filters" id="filters">
-            {/* app.js bunu sayılı filtrelerle değiştirir; o zamana kadar tür sayfalarına düz bağlantılar */}
-            <div className="chips" role="group" aria-label="Tür">
-              {TIPLER.map((t) => (
-                <a className={`chip cat cat-${tipIndex(t.key)}`} href={scope.kapsam ? `${kursHref(scope.il)}?tur=${t.key}` : scope.il ? `/${t.slug}/${scope.il}` : `/${t.slug}`} aria-current={scope.tip === t.key ? "page" : undefined} key={t.key}>
-                  <span className="dot" aria-hidden="true" /><span>{t.ad}</span>
-                </a>
-              ))}
+              <button type="button" data-view="liste" aria-pressed={p.view === "liste"}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+                <span className="seg-t">Liste</span>
+              </button>
+              <button type="button" data-view="harita" aria-pressed={p.view === "harita"}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" /><path d="M9 4v13.5M15 6.5V20" /></svg>
+                <span className="seg-t">Harita</span>
+              </button>
+              <button type="button" data-view="ikisi" className="seg-wide" aria-pressed="false" hidden>Liste + harita</button>
             </div>
           </div>
+          <div className="pills" id="pills" hidden />
         </div>
       </div>
 
@@ -124,6 +134,7 @@ export function Feed(p: FeedProps) {
             <h2 id="heading" aria-live="polite">{p.heading}</h2>
             <p className="results-sub" id="subheading">{p.subheading}</p>
           </div>
+          <div className="views" id="views">
           <section id="view-list" hidden={p.view !== "liste"}>
             <KayitList
               list={shown}
@@ -135,6 +146,7 @@ export function Feed(p: FeedProps) {
             <div id="map" role="region" aria-label="Kayıtların haritası" />
             <p className="map-note" id="map-note" />
           </section>
+          </div>
           {p.children ? <div className="info" id="scope-info">{p.children}</div> : null}
         </div>
       </main>

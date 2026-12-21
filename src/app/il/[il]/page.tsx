@@ -6,8 +6,11 @@ import { getIller, getKanallar, getKayitlar, ilceSayim, tipSayim } from "@/lib/d
 import { kursHref, kursVerir } from "@/lib/kurs";
 import { PLATFORM_BY_KEY } from "@/lib/kanal";
 import { ilGiris, turOzeti, yerSss } from "@/lib/metin";
-import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd, tipIlHref } from "@/lib/seo";
+import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, kayitHref, listJsonLd, tipIlHref } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
+import { UCRET_PATH, araligiYaz, ucretNotlari } from "@/lib/ucret";
+import { IST_ANADOLU, multisport } from "@/lib/metin";
+import type { Kayit } from "@/lib/data";
 import { tipIndex } from "@/lib/tipler";
 
 export const revalidate = 900;
@@ -72,15 +75,37 @@ export default async function IlPage({ params }: Props) {
       subheading={`${list.length} kayıt`}
       jsonLd={[listJsonLd(`${de(il.ad)} masa tenisi`, list), breadcrumbJsonLd(crumbs), ...(sss.length ? [faqJsonLd(sss)] : [])]}
     >
-      <h2>{de(il.ad)} türe göre</h2>
-      <LinkGrid cat items={tipSayim(list).map((x) => ({ href: tipIlHref(x.tip, il.slug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) }))} />
+      <h2>{de(il.ad)} türe göre öne çıkanlar</h2>
+      <div className="one-cikan">
+        {tipSayim(list).map((x) => {
+          const enIyi = list.filter((k) => k.tip === x.tip.key).sort((a, b) => b.skor - a.skor).slice(0, 3);
+          return (
+            <section key={x.tip.key} className={`oc cat-${tipIndex(x.tip.key)}`}>
+              <h3><a href={tipIlHref(x.tip, il.slug)}>{x.tip.ad}</a> <span className="count">{x.n}</span></h3>
+              <ul>
+                {enIyi.map((k) => <li key={k.slug}><a href={kayitHref(k)}>{k.ad}</a>{k.ilce ? <span>{k.ilce}</span> : null}</li>)}
+              </ul>
+              {x.n > enIyi.length ? <a className="oc-all" href={tipIlHref(x.tip, il.slug)}>Tümü ({x.n}) →</a> : null}
+            </section>
+          );
+        })}
+      </div>
+      <UcretOzeti il={il.ad} list={list} />
+      <MultiSport il={il.ad} list={list} />
       {kurs ? (
         <p className="detail-note"><a href={kursHref(il.slug)}>{il.ad} masa tenisi kursu ve özel ders</a>: kurs, grup dersi ya da özel ders veren {kurs} kayıt tek sayfada.</p>
       ) : null}
       {ilceler.length ? (
         <>
           <h2>{il.ad} ilçeleri</h2>
-          <LinkGrid items={ilceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
+          {il.slug === "istanbul" ? (
+            <>
+              <h3 className="bolge-h">Avrupa Yakası</h3>
+              <LinkGrid items={ilceler.filter((x) => !IST_ANADOLU.has(x.slug)).map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
+              <h3 className="bolge-h">Anadolu Yakası</h3>
+              <LinkGrid items={ilceler.filter((x) => IST_ANADOLU.has(x.slug)).map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
+            </>
+          ) : <LinkGrid items={ilceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />}
           {ilcesiz ? <p className="detail-note">{ilcesiz} kaydın ilçesi kaynaklarda belirtilmediği için ilçe listesinde yer almıyor.</p> : null}
         </>
       ) : <p className="detail-note">Bu ildeki kayıtların ilçesi kaynaklarda belirtilmemiş.</p>}
@@ -104,5 +129,46 @@ export default async function IlPage({ params }: Props) {
       <h2>{il.bolge} Bölgesi&apos;ndeki diğer iller</h2>
       <LinkGrid items={iller.filter((i) => i.bolge === il.bolge && i.slug !== il.slug).map((i) => ({ href: ilHref(i.slug), ad: i.ad }))} />
     </Feed>
+  );
+}
+
+/** İldeki ücret notlarının kısa özeti; ayrıntı ücret rehberinde. */
+function UcretOzeti({ il, list }: { il: string; list: Kayit[] }) {
+  const notlar = ucretNotlari(list);
+  const ders = notlar.filter((n) => n.tur === "ders" && n.tl).map((n) => n.tl!);
+  const masa = notlar.filter((n) => n.tur === "masa" && n.tl).map((n) => n.tl!);
+  const ucretsiz = new Set(notlar.filter((n) => n.tur === "ucretsiz").map((n) => n.k.slug)).size;
+  const platform = notlar.filter((n) => n.tur === "platform-ders" && n.aralik);
+  const satirlar: [string, string][] = [];
+  if (ders.length) satirlar.push(["Özel ders (saatlik)", `${araligiYaz(ders)} · ${ders.length} kayıtta`]);
+  if (masa.length) satirlar.push(["Masa kiralama (saatlik)", `${araligiYaz(masa)} · ${masa.length} kayıtta`]);
+  if (ucretsiz) satirlar.push(["Ücretsiz kurs ya da oyun", `${ucretsiz} yer`]);
+  if (platform.length) {
+    const a = platform[0]!.aralik!;
+    satirlar.push(["Özel ders, ilan platformu genel aralığı", `${araligiYaz([a[0], a[1]])} (kişiye özel değil)`]);
+  }
+  if (!satirlar.length) return null;
+  return (
+    <>
+      <h2>{de(il)} masa tenisi ücretleri</h2>
+      <dl className="ucret-ozet">
+        {satirlar.map(([d, v]) => <div key={d}><dt>{d}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <p className="detail-note">Ücretler kaynaklarda göründüğü tarihe aittir; gitmeden önce arayıp doğrulayın. Türkiye geneli karşılaştırma: <a href={UCRET_PATH}>masa tenisi ücretleri</a>.</p>
+    </>
+  );
+}
+
+function MultiSport({ il, list }: { il: string; list: Kayit[] }) {
+  const ms = list.filter(multisport);
+  if (!ms.length) return null;
+  return (
+    <>
+      <h2>{de(il)} MultiSport kartıyla gidilebilecek yerler</h2>
+      <p className="detail-note">Kaynaklarda MultiSport kartının geçtiği belirtilen yerler. Anlaşmalar değişebilir; gitmeden önce tesise sorun.</p>
+      <ul className="more-list">
+        {ms.map((k) => <li key={k.slug}><a href={kayitHref(k)}>{k.ad}</a>{k.ilce ? <span>{k.ilce}</span> : null}</li>)}
+      </ul>
+    </>
   );
 }

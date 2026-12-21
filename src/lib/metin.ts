@@ -130,3 +130,12 @@ export function kayitSss(k: Kayit): { s: string; c: string }[] {
   return out;
 }
 const buyukHarf = (s: string) => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
+
+/** İstanbul'un Anadolu Yakası ilçeleri (slug); geri kalanı Avrupa Yakası. */
+export const IST_ANADOLU = new Set([
+  "adalar", "atasehir", "beykoz", "cekmekoy", "kadikoy", "kartal", "maltepe", "pendik",
+  "sancaktepe", "sultanbeyli", "sile", "tuzla", "umraniye", "uskudar",
+]);
+
+/** Kaynaklarda MultiSport kartının geçtiği belirtilen kayıt. */
+export const multisport = (k: Pick<Kayit, "notlar" | "saatler">) => /multi\s?sport/i.test(`${k.notlar} ${k.saatler}`);

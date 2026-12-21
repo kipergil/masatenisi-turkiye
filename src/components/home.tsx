@@ -3,7 +3,7 @@ import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKanallar, getKayitlar, getPages, tipSayim } from "@/lib/data";
 import { PLATFORMLAR } from "@/lib/kanal";
 import { faqJsonLd, ilHref, listJsonLd, siteJsonLd, tipHref } from "@/lib/seo";
-import { BOLGELER, tipIndex } from "@/lib/tipler";
+import { BOLGELER, TIPLER, tipIndex } from "@/lib/tipler";
 import { kursHref, kursVerir } from "@/lib/kurs";
 
 const SSS = [
@@ -38,9 +38,39 @@ export async function Home({ view }: { view: View }) {
   for (const k of kurslar) kursSayi.set(k.ilSlug, (kursSayi.get(k.ilSlug) ?? 0) + 1);
   // Yalnızca dizinde olan (en az 3 kayıtlı) il kurs sayfaları, en kalabalık önce
   const kursIller = iller.filter((i) => (kursSayi.get(i.slug) ?? 0) >= 3).sort((a, b) => kursSayi.get(b.slug)! - kursSayi.get(a.slug)!);
+  const ilAdSira = [...iller].sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+  const populer = [...iller].sort((a, b) => (ilSayi.get(b.slug) ?? 0) - (ilSayi.get(a.slug) ?? 0)).slice(0, 8);
+  // "Ne arıyorsunuz + nerede": betiksiz çalışan düz form, /ara doğru sayfaya yönlendirir.
+  const bulucu = (
+    <div className="finder-box">
+      <form className="finder" action="/ara" method="get">
+        <label className="finder-f">
+          <span>Ne arıyorsunuz?</span>
+          <select name="tur" defaultValue="">
+            <option value="">Her şey</option>
+            <option value="kurs">Kurs ve özel ders</option>
+            {TIPLER.filter((t) => n(t.key)).map((t) => <option key={t.key} value={t.key}>{t.ad}</option>)}
+          </select>
+        </label>
+        <label className="finder-f">
+          <span>Nerede?</span>
+          <select name="il" defaultValue="">
+            <option value="">Tüm Türkiye</option>
+            {ilAdSira.map((i) => <option key={i.slug} value={i.slug}>{i.ad} ({ilSayi.get(i.slug) ?? 0})</option>)}
+          </select>
+        </label>
+        <button type="submit" className="btn primary finder-go">Bul</button>
+      </form>
+      <p className="finder-pop">
+        <span>Sık bakılan iller:</span>
+        {populer.map((i) => <a key={i.slug} href={ilHref(i.slug)}>{i.ad}</a>)}
+      </p>
+    </div>
+  );
   return (
     <Feed
       view={view}
+      heroExtra={view === "liste" ? bulucu : undefined}
       nav={view}
       h1={<>Türkiye&apos;de masa tenisi oynanan her yer, <em>tek yerde</em></>}
       lead="Kulüpler, özel salonlar, belediye ve gençlik merkezi tesisleri, masası olan kafeler ve özel ders veren koçlar. 81 il, ilçe ilçe; arayın, süzün, haritada görün."
