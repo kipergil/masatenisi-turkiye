@@ -12,7 +12,7 @@ function KanalKart({ k }: { k: Kanal }) {
   const p = PLATFORM_BY_KEY.get(k.platform);
   const host = (() => { try { return new URL(k.url).hostname.replace(/^www\./, ""); } catch { return ""; } })();
   return (
-    <li className={`kanal p-${k.platform}`} data-kat={k.kategori} data-ara={`${k.ad} ${k.kullaniciAdi} ${k.il} ${k.aciklama}`}>
+    <li className={`kanal p-${k.platform}`} data-kat={k.kategori} data-takipci={k.takipci ?? ""} data-ad={k.ad} data-ara={`${k.ad} ${k.kullaniciAdi} ${k.il} ${k.aciklama}`}>
       <div className="kanal-head">
         <span className="tag">{p?.ad ?? k.platform}</span>
         <span className="kanal-kat">{KANAL_KATEGORI.get(k.kategori)?.ad ?? ""}</span>
@@ -67,22 +67,51 @@ export function KanalSayfa({ all, platform }: { all: Kanal[]; platform?: Platfor
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
               <input id="kq" type="search" placeholder="Kanal, hesap, kişi ya da il ara" autoComplete="off" enterKeyHint="search" />
             </div>
-          </div>
-          <div className="filters">
-            <div className="chips" role="group" aria-label="Platform">
-              <a className="chip" href="/kanallar" aria-current={platform ? undefined : "page"}><span>Hepsi</span><span className="count">{all.length}</span></a>
-              {PLATFORMLAR.map((p) => (
-                <a className={`chip p-${p.key}`} href={platformHref(p)} aria-current={platform?.key === p.key ? "page" : undefined} key={p.key}>
-                  <span className="dot" aria-hidden="true" /><span>{p.ad}</span><span className="count">{all.filter((k) => k.platform === p.key).length}</span>
-                </a>
-              ))}
+            {/* Ana sayfadaki gibi açılır menüler. Betik yoksa da <details> açılır: platformlar ayrı sayfalara,
+                kategoriler sayfadaki bölümlere bağlanır. */}
+            <div className="filters" id="filters">
+              <details className={`dd${platform ? " is-set" : ""}`} data-dd="platform">
+                <summary className="dd-btn">{platform ? <span className={`dot p-${platform.key}`} style={{ background: "var(--c)" }} aria-hidden="true" /> : null}<span className="dd-l">{platform ? platform.ad : "Platform"}</span><svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+                <div className="dd-panel" role="menu" aria-label="Platform">
+                  <div className="dd-head"><b>Platform</b><button type="button" className="icon-btn" data-dd-close="1" aria-label="Kapat">×</button></div>
+                  <div className="opts">
+                    <a className="opt radio" href="/kanallar" role="menuitemradio" aria-checked={!platform}><span className="box" aria-hidden="true" /><span className="opt-l">Hepsi</span><span className="count">{all.length}</span></a>
+                    {PLATFORMLAR.map((p) => (
+                      <a className={`opt radio p-${p.key}`} href={platformHref(p)} role="menuitemradio" aria-checked={platform?.key === p.key} key={p.key}>
+                        <span className="dot" aria-hidden="true" /><span className="opt-l">{p.ad}</span><span className="count">{all.filter((k) => k.platform === p.key).length}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </details>
+              <details className="dd" data-dd="kategori" id="dd-kat">
+                <summary className="dd-btn"><span className="dd-l" id="kat-face">Kategori</span><svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+                <div className="dd-panel" role="menu" aria-label="Kategori">
+                  <div className="dd-head"><b>Kategori</b><button type="button" className="icon-btn" data-dd-close="1" aria-label="Kapat">×</button></div>
+                  <div className="opts" id="kat-opts">
+                    <a className="opt radio" href="#content" data-kat="" role="menuitemradio" aria-checked="true"><span className="box" aria-hidden="true" /><span className="opt-l">Tüm kategoriler</span><span className="count">{list.length}</span></a>
+                    {katlar.map(({ kat, list: l }) => (
+                      <a className="opt radio" href={`#kat-${kat.key}`} data-kat={kat.key} data-ad={kat.cogul} role="menuitemradio" aria-checked="false" key={kat.key}>
+                        <span className="box" aria-hidden="true" /><span className="opt-l">{kat.cogul}</span><span className="count">{l.length}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </details>
+              <details className="dd dd-sort" data-dd="sira" id="dd-sira" hidden>
+                <summary className="dd-btn"><span className="dd-l" id="sira-face">Sırala</span><svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+                <div className="dd-panel" role="menu" aria-label="Sıralama">
+                  <div className="dd-head"><b>Sıralama</b><button type="button" className="icon-btn" data-dd-close="1" aria-label="Kapat">×</button></div>
+                  <div className="opts" id="sira-opts">
+                    <button type="button" className="opt radio" data-sira="kategori" data-kisa="Sırala" role="menuitemradio" aria-checked="true"><span className="box" aria-hidden="true" /><span className="opt-l">Kategoriye göre</span></button>
+                    <button type="button" className="opt radio" data-sira="takipci" data-kisa="Takipçi" role="menuitemradio" aria-checked="false"><span className="box" aria-hidden="true" /><span className="opt-l">Takipçi / abone sayısına göre</span></button>
+                    <button type="button" className="opt radio" data-sira="ad" data-kisa="A–Z" role="menuitemradio" aria-checked="false"><span className="box" aria-hidden="true" /><span className="opt-l">Ada göre (A–Z)</span></button>
+                  </div>
+                </div>
+              </details>
             </div>
-            <div className="chips wrap-chips" role="group" aria-label="Kategori" id="kat-chips">
-              {katlar.map(({ kat, list: l }) => (
-                <button type="button" className="chip" data-kat={kat.key} aria-pressed="false" key={kat.key}><span>{kat.cogul}</span><span className="count">{l.length}</span></button>
-              ))}
-            </div>
           </div>
+          <div className="pills" id="pills" hidden />
         </div>
       </div>
 
@@ -92,6 +121,7 @@ export function KanalSayfa({ all, platform }: { all: Kanal[]; platform?: Platfor
             <h2 id="k-heading">{baslik}</h2>
             <p className="results-sub" id="k-sub" aria-live="polite">{list.length} kayıt</p>
           </div>
+          <ul className="kanallar" id="k-flat" hidden />
           {list.length ? katlar.map(({ kat, list: l }) => (
             <section className="kanal-grup" id={`kat-${kat.key}`} key={kat.key} aria-labelledby={`kh-${kat.key}`}>
               <h2 className="bolge-h" id={`kh-${kat.key}`}>{kat.cogul} <span className="muted" style={{ fontWeight: 500, fontSize: ".95rem" }}>· {l.length}</span></h2>
