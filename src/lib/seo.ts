@@ -6,6 +6,9 @@ import { ETIKET_AD, TIP_BY_KEY, type Tip } from "@/lib/tipler";
 export const tipOf = (k: Pick<Kayit, "tip">) => TIP_BY_KEY.get(k.tip)!;
 export const tipHref = (t: Tip) => `/${t.slug}`;
 export const tipIlHref = (t: Tip, ilSlug: string) => `/${t.slug}/${ilSlug}`;
+/** Tür sayfalarında sunucuda sayfa başına kayıt; 1. sayfa /<tür>, sonrakiler /<tür>/sayfa/<n> */
+export const SAYFA_BOYU = 48;
+export const tipSayfaHref = (t: Tip, n: number) => (n <= 1 ? `/${t.slug}` : `/${t.slug}/sayfa/${n}`);
 export const ilHref = (ilSlug: string) => `/il/${ilSlug}`;
 export const ilceHref = (ilSlug: string, ilceSlug: string) => `/il/${ilSlug}/${ilceSlug}`;
 export const kayitHref = (k: Pick<Kayit, "tip" | "ilSlug" | "slug">) => `/${tipOf(k).slug}/${k.ilSlug}/${k.slug}`;
@@ -153,7 +156,7 @@ export function kayitJsonLd(k: Kayit, pageUrl: string) {
     ...(t.schema === "SportsClub" || t.schema === "SportsActivityLocation" || t.schema === "SportsOrganization" ? { sport: "Masa tenisi" } : {}),
     // Yalnızca adresten bulunan konumlar işaretlenir; il/ilçe merkezleri gerçek konum değildir.
     ...(k.hassasiyet === "adres" && k.lat != null && k.lng != null ? { geo: { "@type": "GeoCoordinates", latitude: k.lat, longitude: k.lng } } : {}),
-    image: [abs(OG_IMAGE.url)],
+    image: [abs(`/og/${k.slug}`)],
   };
 }
 

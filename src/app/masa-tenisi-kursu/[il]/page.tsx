@@ -89,7 +89,10 @@ export default async function KursIlPage({ params }: Props) {
       ) : null}
       <Sss items={sss} baslik={`${il.ad} masa tenisi kursu: sık sorulan sorular`} />
       <h2>{il.ad} için diğer sayfalar</h2>
-      <LinkGrid items={[{ href: ilHref(il.slug), ad: `${de(il.ad)} masa tenisi oynanacak yerler`, n: ilList.length }]} />
+      <LinkGrid items={[
+        { href: ilHref(il.slug), ad: `${de(il.ad)} masa tenisi oynanacak yerler`, n: ilList.length },
+        { href: "/masa-tenisi-ucretleri", ad: "Masa tenisi ücretleri: il il karşılaştırma" },
+      ]} />
       {yakin.length ? (
         <>
           <h2>Yakın illerde masa tenisi kursu</h2>

@@ -4,6 +4,7 @@ import { ilHref, ilceHref, kayitHref, tipHref, tipIlHref } from "@/lib/seo";
 import { abs } from "@/lib/site";
 import { PLATFORMLAR } from "@/lib/kanal";
 import { KURS_PATH, kursHref, kursVerir } from "@/lib/kurs";
+import { UCRET_PATH } from "@/lib/ucret";
 import { TIPLER, TIP_BY_KEY } from "@/lib/tipler";
 
 export const revalidate = 900; // saniye
@@ -32,6 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const i of iller) out.push({ url: abs(ilHref(i.slug)), lastModified: enYeni(all.filter((k) => k.ilSlug === i.slug)), changeFrequency: "weekly", priority: 0.8 });
   const kurslar = all.filter(kursVerir);
   out.push({ url: abs(KURS_PATH), lastModified: enYeni(kurslar), changeFrequency: "weekly", priority: 0.8 });
+  out.push({ url: abs(UCRET_PATH), lastModified: enYeni(all.filter((k) => k.ucret)), changeFrequency: "monthly", priority: 0.7 });
   for (const il of new Set(kurslar.map((k) => k.ilSlug))) {
     const l = kurslar.filter((k) => k.ilSlug === il);
     if (l.length >= 3) out.push({ url: abs(kursHref(il)), lastModified: enYeni(l), changeFrequency: "weekly", priority: 0.7 });

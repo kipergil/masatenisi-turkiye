@@ -61,6 +61,7 @@ export async function Home({ view }: { view: View }) {
       <h2>Kurs ve özel ders</h2>
       <LinkGrid items={[
         { href: kursHref(), ad: "Türkiye'de masa tenisi kursları ve özel ders", n: kurslar.length },
+        { href: "/masa-tenisi-ucretleri", ad: "Masa tenisi ücretleri: ders, kurs, masa kiralama" },
         ...kursIller.map((i) => ({ href: kursHref(i.slug), ad: `${i.ad} masa tenisi kursu`, n: kursSayi.get(i.slug) })),
       ]} />
       <h2>İl il masa tenisi</h2>

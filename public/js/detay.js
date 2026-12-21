@@ -6,8 +6,7 @@
   var page = document.querySelector(".detail");
   if (!C || !page) return;
 
-  var share = document.getElementById("share");
-  if (share) {
+  [].forEach.call(document.querySelectorAll("[data-share]"), function (share) {
     share.addEventListener("click", function () {
       var status = document.getElementById("share-status");
       var title = document.querySelector(".detail-title").textContent;
@@ -17,7 +16,7 @@
           function () { status.textContent = "Paylaşmak için adres çubuğunu kopyalayın"; });
       } else { status.textContent = "Paylaşmak için adres çubuğunu kopyalayın"; }
     });
-  }
+  });
 
   // Tek pinli küçük harita. Adres bilinmiyorsa pin yerine il/ilçe merkezinde bir daire çizilir.
   var el = document.getElementById("detail-map");

@@ -28,6 +28,24 @@ export interface FeedProps {
   intro?: React.ReactNode;
   /** Listenin altındaki kalıcı içerik: tanıtım, bağlantılar, SSS */
   children?: React.ReactNode;
+  /** Uzun listelerin sunucudaki sayfaları: tarayıcıda app.js bunun yerine "daha fazla göster" koyar. */
+  pager?: { current: number; total: number; href: (n: number) => string };
+  /** Arama, süzgeç ve betik olmadan düz liste (2. ve sonraki sayfalar) */
+  duz?: boolean;
+}
+
+function Pager({ current, total, href }: NonNullable<FeedProps["pager"]>) {
+  if (total <= 1) return null;
+  const pages = Array.from({ length: total }, (_, i) => i + 1);
+  return (
+    <nav className="pager" aria-label="Sayfalar">
+      {current > 1 ? <a href={href(current - 1)} rel="prev">← Önceki</a> : null}
+      {pages.map((n) => (n === current
+        ? <span key={n} aria-current="page">{n}</span>
+        : <a key={n} href={href(n)}>{n}</a>))}
+      {current < total ? <a href={href(current + 1)} rel="next">Sonraki →</a> : null}
+    </nav>
+  );
 }
 
 // Harita kütüphanesi burada yüklenmez: app.js, harita görünümü açılınca common.js üzerinden yükler.
@@ -64,7 +82,7 @@ export function Feed(p: FeedProps) {
         </div>
       </header>
 
-      <div className="controls" id="controls">
+      {p.duz ? null : <div className="controls" id="controls">
         <div className="wrap">
           <div className="controls-row">
             <div className="search" role="search">
@@ -79,6 +97,11 @@ export function Feed(p: FeedProps) {
               <button type="button" data-view="liste" aria-pressed={p.view === "liste"}>Liste</button>
               <button type="button" data-view="harita" aria-pressed={p.view === "harita"}>Harita</button>
             </div>
+            {/* Dar ekranda süzgeçler bu düğmenin arkasında katlanır; app.js açar ve seçili süzgeç sayısını yazar. */}
+            <button type="button" className="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters" hidden>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+              <span id="filters-toggle-label">Süzgeçler</span>
+            </button>
           </div>
           <div className="filters" id="filters">
             {/* app.js bunu sayılı filtrelerle değiştirir; o zamana kadar tür sayfalarına düz bağlantılar */}
@@ -93,6 +116,7 @@ export function Feed(p: FeedProps) {
         </div>
       </div>
 
+      }
       <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""}>
         <div className="wrap">
           {p.intro ? <div className="intro" id="scope-intro">{p.intro}</div> : null}
@@ -103,8 +127,9 @@ export function Feed(p: FeedProps) {
           <section id="view-list" hidden={p.view !== "liste"}>
             <KayitList
               list={shown}
-              more={shown.length < p.list.length ? { href: "/iller", label: `Tüm ${p.list.length} kaydı il il görün` } : undefined}
+              more={!p.pager && shown.length < p.list.length ? { href: "/iller", label: `Tüm ${p.list.length} kaydı il il görün` } : undefined}
             />
+            {p.pager ? <Pager {...p.pager} /> : null}
           </section>
           <section id="view-map" hidden={p.view !== "harita"}>
             <div id="map" role="region" aria-label="Kayıtların haritası" />
@@ -115,7 +140,7 @@ export function Feed(p: FeedProps) {
       </main>
 
       <SiteFooter />
-      <LegacyScripts src={SCRIPTS} />
+      {p.duz ? null : <LegacyScripts src={SCRIPTS} />}
     </>
   );
 }

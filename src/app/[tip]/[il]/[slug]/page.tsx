@@ -7,6 +7,7 @@ import { LegacyScripts } from "@/components/legacy-scripts";
 import { type Kayit, getKanallar, getKayit, getKayitlar, tipSayim } from "@/lib/data";
 import { PLATFORM_BY_KEY } from "@/lib/kanal";
 import { kursHref, kursVerir } from "@/lib/kurs";
+import { noktaliBol } from "@/lib/ucret";
 import { kayitParagraflari, kayitSss } from "@/lib/metin";
 import {
   breadcrumbJsonLd, de, faqJsonLd, seoTitle, hizmetListesi, hostOf, ilHref, ilceHref, kayitDescription, kayitHref, kayitJsonLd, mapsLink, mesafe,
@@ -41,8 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: kayitHref(k) },
-    openGraph: { ...OG, type: "website", url: kayitHref(k), title: k.ad, description, images: [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title: k.ad, description },
+    openGraph: { ...OG, type: "website", url: kayitHref(k), title: k.ad, description, images: [{ url: `/og/${k.slug}`, width: 1200, height: 630, alt: `${k.ad}, ${yerText(k)}` }] },
+    twitter: { card: "summary_large_image", title: k.ad, description, images: [`/og/${k.slug}`] },
   };
 }
 
@@ -57,7 +58,7 @@ const tarih = (iso: string | null) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
 };
-const parcala = (s: string) => s.split(";").map((x) => x.trim()).filter(Boolean).map((x) => x.charAt(0).toLocaleUpperCase("tr") + x.slice(1));
+const parcala = (s: string) => noktaliBol(s).map((x) => x.charAt(0).toLocaleUpperCase("tr") + x.slice(1));
 
 export default async function KayitPage({ params }: Props) {
   const k = await load(params);
@@ -131,7 +132,7 @@ export default async function KayitPage({ params }: Props) {
               {k.web ? <a className="btn" href={k.web} target="_blank" rel="noopener nofollow"><OutIcon /><span>Web sitesi</span></a> : null}
               {email ? <a className="btn" href={`mailto:${email}`}><span>E-posta</span></a> : null}
               {k.instagram ? <a className="btn" href={k.instagram} target="_blank" rel="noopener nofollow"><span>Instagram</span></a> : null}
-              <button type="button" className="btn" id="share"><ShareIcon /><span>Paylaş</span></button>
+              <button type="button" className="btn" id="share" data-share="1"><ShareIcon /><span>Paylaş</span></button>
               <span className="share-status" id="share-status" role="status" />
             </div>
 
@@ -152,7 +153,7 @@ export default async function KayitPage({ params }: Props) {
                   <section className="detail-section" aria-labelledby="price-h">
                     <h2 id="price-h">Ücretler</h2>
                     <ul className="price-list">{ucretler.map((u) => <li key={u}>{u}</li>)}</ul>
-                    <p className="detail-note">Ücretler kaynaktan derlendiği tarihe aittir; güncelini yerden teyit edin.</p>
+                    <p className="detail-note">Ücretler kaynaktan derlendiği tarihe aittir; güncelini yerden teyit edin. Karşılaştırmak için <a href="/masa-tenisi-ucretleri">masa tenisi ücretleri</a> sayfasına bakın.</p>
                   </section>
                 ) : null}
 
@@ -229,6 +230,12 @@ export default async function KayitPage({ params }: Props) {
                   </section>
                 ) : null}
               </aside>
+            </div>
+            {/* Telefonda altta sabit: en sık kullanılan üç eylem */}
+            <div className="sticky-actions" aria-label="Hızlı eylemler">
+              {tel ? <a className="btn primary" href={tel}><PhoneIcon /><span>Ara</span></a> : null}
+              <a className={`btn${tel ? "" : " primary"}`} href={mapsLink(k)} target="_blank" rel="noopener nofollow"><PinIcon /><span>{kesin || k.mapsUrl ? "Yol tarifi" : "Haritada ara"}</span></a>
+              <button type="button" className="btn" data-share="1"><ShareIcon /><span>Paylaş</span></button>
             </div>
           </article>
         </div>

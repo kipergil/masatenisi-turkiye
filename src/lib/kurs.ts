@@ -1,6 +1,7 @@
 import type { Kayit } from "@/lib/data";
 import { de } from "@/lib/seo";
 import { liste } from "@/lib/metin";
+import { noktaliBol } from "@/lib/ucret";
 
 /** Kurs sayfalarının kök adresi: /masa-tenisi-kursu ve /masa-tenisi-kursu/<il> */
 export const KURS_PATH = "/masa-tenisi-kursu";
@@ -14,7 +15,7 @@ const ilceli = (k: Kayit) => (k.ilce ? `${k.ad} (${k.ilce})` : k.ad);
 
 /** "Saatlik oynama 600 TL; özel ders 1.750 TL/saat" içinden ders ve kurs ücretlerini alır. */
 function dersUcreti(k: Kayit): string {
-  const p = k.ucret.split(";").map((x) => x.trim()).find((x) => /ders|kurs|antren/i.test(x) && /\d/.test(x));
+  const p = noktaliBol(k.ucret).find((x) => /ders|kurs|antren/i.test(x) && /\d/.test(x));
   return p ? p.charAt(0).toLocaleLowerCase("tr") + p.slice(1) : "";
 }
 

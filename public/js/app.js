@@ -191,6 +191,10 @@
     });
     h += '</div></div>';
     box.innerHTML = h;
+    var nSec = (state.tip && state.tip !== scope.tip ? 1 : 0) + (state.il && state.il !== scope.il ? 1 : 0) + (state.ilce && state.ilce !== scope.ilce ? 1 : 0) +
+      (state.bolge ? 1 : 0) + advCount + (state.sirala !== "onerilen" ? 1 : 0);
+    var lbl = document.getElementById("filters-toggle-label");
+    if (lbl) lbl.textContent = nSec ? "Süzgeçler (" + nSec + ")" : "Süzgeçler";
     // Gelişmiş arama açıkken filtre alanı uzar; ekranı kaplamasın diye yapışkanlığı bırakır.
     document.getElementById("controls").classList.toggle("is-open", advOpen);
   }
@@ -510,6 +514,17 @@
     if (!TIP[state.tip]) state.tip = "";
     bind();
     render();
+    // Dar ekranda süzgeç çekmecesi: yalnızca betik çalışınca katlanır, yoksa süzgeçler açık kalır.
+    var ctl = document.getElementById("controls"), tg = document.getElementById("filters-toggle");
+    if (ctl && tg) {
+      ctl.classList.add("has-drawer");
+      tg.hidden = false;
+      tg.addEventListener("click", function () {
+        var open = !ctl.classList.contains("filters-open");
+        ctl.classList.toggle("filters-open", open);
+        tg.setAttribute("aria-expanded", String(open));
+      });
+    }
     root.dataset.ready = "1";
   }).catch(function () {
     // Sunucunun gönderdiği liste yerinde kalır; yalnızca filtreler çalışmaz.

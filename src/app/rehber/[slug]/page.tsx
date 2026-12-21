@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
 import { getPage, getPages } from "@/lib/data";
+import { LinkGrid } from "@/components/sss";
+import { getKayitlar } from "@/lib/data";
+import { KURS_PATH, kursVerir } from "@/lib/kurs";
 import { breadcrumbJsonLd, seoTitle, metaDesc } from "@/lib/seo";
+import { UCRET_PATH } from "@/lib/ucret";
 import { OG, OG_IMAGE, SITE_NAME, abs } from "@/lib/site";
 
 export const revalidate = 900;
@@ -13,6 +17,37 @@ export async function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Rehber yazısının konusuna göre listelere bağlantılar; sayılar canlı veriden. Bilinmeyen yazılar için genel bağlantılar. */
+async function ilgiliBaglantilar(slug: string): Promise<{ href: string; ad: string; n?: number }[]> {
+  const all = await getKayitlar();
+  const say = (f: (k: (typeof all)[number]) => boolean) => all.filter(f).length;
+  const L = {
+    kurs: { href: KURS_PATH, ad: "Masa tenisi kursları ve özel ders", n: say(kursVerir) },
+    cocuk: { href: "/?etiket=cocuk", ad: "Çocuklara uygun kulüp ve kurslar", n: say((k) => k.etiketler.includes("cocuk")) },
+    kiralama: { href: "/?etiket=masa-kiralama", ad: "Saatlik masa kiralanan yerler", n: say((k) => k.etiketler.includes("masa-kiralama")) },
+    salon: { href: "/ozel-salonlar", ad: "Masa tenisi salonları ve akademileri", n: say((k) => k.tip === "ozel_salon") },
+    kulup: { href: "/kulupler", ad: "Masa tenisi kulüpleri", n: say((k) => k.tip === "kulup") },
+    kamu: { href: "/kamu-tesisleri", ad: "Belediye ve ücretsiz kurslar", n: say((k) => k.tip === "kamu_tesisi") },
+    koc: { href: "/koclar", ad: "Özel ders veren koçlar", n: say((k) => k.tip === "koc") },
+    ucret: { href: UCRET_PATH, ad: "Masa tenisi ücretleri" },
+    temsilci: { href: "/il-temsilcilikleri", ad: "TMTF il temsilcilikleri", n: say((k) => k.tip === "federasyon") },
+    lisansli: { href: "/?etiket=lisansli", ad: "Lisanslı sporcu yetiştiren yerler", n: say((k) => k.etiketler.includes("lisansli")) },
+    magaza: { href: "/magazalar", ad: "Masa tenisi malzemesi satan mağazalar", n: say((k) => k.tip === "magaza") },
+    kanal: { href: "/kanallar/youtube", ad: "Türkçe masa tenisi YouTube kanalları" },
+    kafe: { href: "/kafe-ve-mekanlar", ad: "Masa tenisi oynanan kafeler", n: say((k) => k.tip === "kafe_mekan") },
+    harita: { href: "/harita", ad: "Masa tenisi haritası" },
+    iller: { href: "/iller", ad: "İl il masa tenisi" },
+  };
+  const byk: Record<string, (keyof typeof L)[]> = {
+    "masa-tenisine-nasil-baslanir": ["kurs", "cocuk", "kamu", "kiralama", "kafe", "iller"],
+    "kulup-ve-salon-nasil-secilir": ["kulup", "salon", "kiralama", "lisansli", "harita", "ucret"],
+    "ozel-ders-rehberi": ["koc", "kurs", "ucret", "cocuk", "salon"],
+    "masa-top-ve-raket-olculeri": ["magaza", "kanal", "kiralama", "kurs"],
+    "lisans-ve-musabakalar": ["temsilci", "kulup", "lisansli", "kurs"],
+  };
+  return (byk[slug] ?? ["kurs", "kulup", "ucret", "iller"]).map((x) => L[x]).filter((x) => !("n" in x) || x.n);
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await getPage((await params).slug);
@@ -30,6 +65,7 @@ export default async function RehberYazi({ params }: Props) {
   const page = await getPage((await params).slug);
   if (!page || page.tur !== "rehber") notFound();
   const others = (await getPages()).filter((p) => p.tur === "rehber" && p.slug !== page.slug);
+  const ilgili = await ilgiliBaglantilar(page.slug);
   const path = `/rehber/${page.slug}`;
   return (
     <>
@@ -49,6 +85,12 @@ export default async function RehberYazi({ params }: Props) {
           <h1>{page.title}</h1>
           {/* Gövde Directus'ta (ttt_pages) site sahibi tarafından düzenlenir. */}
           <div dangerouslySetInnerHTML={{ __html: page.body ?? "" }} />
+          {ilgili.length ? (
+            <section className="rehber-ilgili" aria-labelledby="ilgili-h">
+              <h2 id="ilgili-h">Bu yazıdan sonra</h2>
+              <LinkGrid items={ilgili} />
+            </section>
+          ) : null}
           {others.length ? (
             <>
               <h2>Diğer rehber yazıları</h2>

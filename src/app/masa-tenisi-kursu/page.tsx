@@ -48,6 +48,7 @@ export default async function KursPage() {
       <LinkGrid items={ilList.map((i) => ({ href: kursHref(i.slug), ad: `${i.ad} masa tenisi kursu`, n: sayi.get(i.slug) }))} />
       <h2>Türe göre</h2>
       <LinkGrid cat items={tipSayim(list).map((x) => ({ href: `${KURS_PATH}?tur=${x.tip.key}`, ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) }))} />
+      <p className="detail-note">Ders ve kurs ücretlerini il il karşılaştırmak için <a href="/masa-tenisi-ucretleri">masa tenisi ücretleri</a> sayfasına bakın.</p>
       <Sss items={sss} baslik="Masa tenisi kursu: sık sorulan sorular" />
     </Feed>
   );

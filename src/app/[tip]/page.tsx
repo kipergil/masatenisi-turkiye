@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid } from "@/components/sss";
 import { getIller, getKayitlar } from "@/lib/data";
-import { breadcrumbJsonLd, listJsonLd, tipHref, tipIlHref, metaDesc, seoTitle } from "@/lib/seo";
+import { SAYFA_BOYU, breadcrumbJsonLd, listJsonLd, tipHref, tipIlHref, tipSayfaHref, metaDesc, seoTitle } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
 import { TIPLER, TIP_BY_SLUG, tipIndex } from "@/lib/tipler";
 
@@ -46,6 +46,8 @@ export default async function TipPage({ params }: Props) {
       h1={t.cogul}
       lead={t.giris}
       list={list}
+      ssrLimit={SAYFA_BOYU}
+      pager={{ current: 1, total: Math.ceil(list.length / SAYFA_BOYU), href: (n) => tipSayfaHref(t, n) }}
       heading={t.cogul}
       subheading={`${list.length} kayıt, ${ilList.length} ilde`}
       jsonLd={[listJsonLd(t.cogul, list), breadcrumbJsonLd([{ name: "Keşfet", path: "/" }, { name: t.cogul, path: tipHref(t) }])]}

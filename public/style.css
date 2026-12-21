@@ -507,3 +507,34 @@ main .crumbs li + li::before { color: var(--muted); }
 @media (max-width: 900px) {
   .detail-layout { grid-template-columns: 1fr; }
 }
+
+/* ---------- ücret rehberi ve uzun tablolar ---------- */
+.prose-wide { max-width: 62rem; }
+.tagline-dark { font-size: 1.08rem; color: var(--muted); max-width: 46rem; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ucret-table { width: 100%; font-size: .95rem; background: var(--card); }
+.ucret-table thead th { background: color-mix(in srgb, var(--table) 10%, var(--card)); font-weight: 700; }
+.ucret-table th[scope="row"] { font-weight: 600; }
+.ucret-table td, .ucret-table th { vertical-align: top; }
+.ucret-table small { font-size: .8rem; }
+.pager { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 18px 0 4px; }
+.pager a, .pager span { min-width: 40px; height: 40px; padding: 0 12px; display: inline-grid; place-items: center; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--card); font-weight: 600; text-decoration: none; color: var(--ink); }
+.pager a:hover { border-color: var(--muted); }
+.pager span[aria-current="page"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+/* ---------- telefon: süzgeç çekmecesi ve altta sabit eylemler ---------- */
+.filters-toggle { display: none; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.filters-toggle[aria-expanded="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, var(--card)); }
+.sticky-actions { display: none; }
+@media (max-width: 720px) {
+  .controls.has-drawer .filters-toggle:not([hidden]) { display: inline-flex; }
+  .controls.has-drawer:not(.filters-open) #filters { display: none; }
+  .controls-row .seg { flex: 1 1 auto; }
+  .sticky-actions {
+    display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--card);
+    border-top: 1px solid var(--rule); box-shadow: 0 -6px 18px -12px rgba(11, 21, 48, .45);
+  }
+  .sticky-actions .btn { flex: 1; justify-content: center; margin: 0; }
+  .sticky-actions .btn .long { display: inline; }
+  body:has(.sticky-actions) { padding-bottom: 76px; }
+}
