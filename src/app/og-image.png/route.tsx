@@ -34,7 +34,7 @@ export function GET() {
         />
         <div style={{ display: "flex", alignItems: "center", fontSize: 32, fontWeight: 700 }}>
           <div style={{ width: 34, height: 34, borderRadius: 34, background: top, marginRight: 16 }} />
-          Masa Tenisi Türkiye
+          Masa Tenisi Rehberi
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 34, fontSize: 82, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>
           <div style={{ display: "flex" }}>Masa tenisi oynanan</div>
@@ -43,7 +43,7 @@ export function GET() {
           </div>
         </div>
         <div style={{ display: "flex", marginTop: 40, fontSize: 31, color: "#dbe6fb" }}>
-          Kulüpler, salonlar, tesisler ve koçlar. 81 il, ilçe ilçe.
+          Türkiye&apos;nin masa tenisi rehberi: kulüpler, salonlar, tesisler ve koçlar.
         </div>
       </div>
     ),

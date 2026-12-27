@@ -58,7 +58,7 @@ export default function AraclarPage() {
           <div className="wrap">
             <Crumbs items={[crumbs[0]!, { name: BASLIK }]} />
             <h1>{BASLIK}</h1>
-            <p className="lede">Masa Tenisi Türkiye, ligim, kulüp arkadaşlarım ve masa tenisi oynayan herkes için yaptığım uygulamalardan biri. Hepsi ücretsiz ve açık kaynak; ihtiyacınız olanı seçin. Araçların arayüzü şimdilik İngilizce.</p>
+            <p className="lede">Masa Tenisi Rehberi, ligim, kulüp arkadaşlarım ve masa tenisi oynayan herkes için yaptığım uygulamalardan biri. Hepsi ücretsiz ve açık kaynak; ihtiyacınız olanı seçin. Araçların arayüzü şimdilik İngilizce.</p>
           </div>
         </div>
         <div className="tools-area">

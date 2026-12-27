@@ -1,5 +1,5 @@
 import { ILETISIM_EPOSTA, REKLAM_ACIK } from "@/lib/reklam";
-import { safeJson, SITE_NAME } from "@/lib/site";
+import { safeJson, SITE_NAME, SITE_SLOGAN } from "@/lib/site";
 import { TIPLER } from "@/lib/tipler";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -38,7 +38,7 @@ export function SiteNav({ active, interactive }: { active: NavKey; interactive?:
   return (
     <nav className="topbar" aria-label="Ana menü">
       <div className="wrap topbar-inner">
-        <a className="brand" href="/"><span className="brand-ball" aria-hidden="true" /><span className="brand-name">{SITE_NAME}</span></a>
+        <a className="brand" href="/"><span className="brand-ball" aria-hidden="true" /><span className="brand-txt"><span className="brand-name">{SITE_NAME}</span><span className="brand-slogan">{SITE_SLOGAN}</span></span></a>
         <ul className="menu">
           {NAV.map((n) => (
             <li key={n.key}>

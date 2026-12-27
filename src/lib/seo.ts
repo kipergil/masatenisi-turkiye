@@ -1,5 +1,5 @@
 import type { Il, Kayit } from "@/lib/data";
-import { OG_IMAGE, SITE_NAME, SITE_URL, abs } from "@/lib/site";
+import { OG_IMAGE, SITE_NAME, SITE_URL, abs, SITE_SLOGAN, ESKI_AD } from "@/lib/site";
 import { ETIKET_AD, TIP_BY_KEY, type Tip } from "@/lib/tipler";
 
 // ---------- adresler ----------
@@ -42,7 +42,7 @@ export const hizmetListesi = (k: Pick<Kayit, "hizmetler">) =>
 export const etiketAdlari = (k: Pick<Kayit, "etiketler">) => k.etiketler.map((e) => ETIKET_AD.get(e)).filter(Boolean) as string[];
 
 // ---------- başlık ve açıklama boyları ----------
-/** Layout şablonu başlığa " · Masa Tenisi Türkiye" ekler (22 karakter). Google ~60 karakterden sonrasını keser. */
+/** Layout şablonu başlığa " · Masa Tenisi Rehberi" ekler (22 karakter). Google ~60 karakterden sonrasını keser. */
 export const TITLE_MAX = 60;
 const MARKA_EK = ` · ${SITE_NAME}`.length;
 /** Marka eki sığıyorsa başlık şablonla, sığmıyorsa markasız ve en çok 60 karakter olarak döner. */
@@ -175,7 +175,7 @@ export function siteJsonLd() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME,
-      alternateName: ["Masa Tenisi Rehberi", "masatenisirehberi.xyz"],
+      alternateName: ["masatenisirehberi.xyz", SITE_SLOGAN, ESKI_AD],
       url: SITE_URL,
       inLanguage: "tr",
       potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/?q={search_term_string}`, "query-input": "required name=search_term_string" },

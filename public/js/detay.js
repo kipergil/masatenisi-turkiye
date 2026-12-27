@@ -1,4 +1,4 @@
-/* Masa Tenisi Türkiye: kayıt sayfasının (/tür/il/slug) etkileşimli parçaları: harita ve Paylaş düğmesi. */
+/* Masa Tenisi Rehberi: kayıt sayfasının (/tür/il/slug) etkileşimli parçaları: harita ve Paylaş düğmesi. */
 (function () {
   "use strict";
 

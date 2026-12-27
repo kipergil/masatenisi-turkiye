@@ -14,7 +14,7 @@ const verification = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME}: kulüpler, salonlar, tesisler ve koçlar`, template: `%s · ${SITE_NAME}` },
+  title: { default: `${SITE_NAME}: Türkiye'de kulüpler, salonlar, tesisler ve koçlar`, template: `%s · ${SITE_NAME}` },
   description:
     "Türkiye'de masa tenisi oynanan yerler: kulüpler, özel salonlar, belediye ve gençlik merkezi tesisleri, kafeler ve özel ders veren koçlar. 81 il, ilçe ilçe; liste ve harita.",
   applicationName: SITE_NAME,

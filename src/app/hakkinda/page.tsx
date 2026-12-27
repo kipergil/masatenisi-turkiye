@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await getPage("hakkinda");
   return {
     title: seoTitle(page?.title ?? "Hakkında ve veri kaynakları"),
-    description: page?.description ?? "Masa Tenisi Türkiye nedir, veriler nereden gelir, ne kadar eksiksizdir ve bir hata gördüğünüzde ne yapabilirsiniz.",
+    description: page?.description ?? "Masa Tenisi Rehberi nedir, veriler nereden gelir, ne kadar eksiksizdir ve bir hata gördüğünüzde ne yapabilirsiniz.",
     alternates: { canonical: "/hakkinda" },
     openGraph: { ...OG, url: "/hakkinda", title: page?.title ?? "Hakkında", images: [OG_IMAGE] },
   };

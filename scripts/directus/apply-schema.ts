@@ -1,5 +1,5 @@
 /**
- * Masa Tenisi Türkiye'nin ihtiyaç duyduğu Directus koleksiyonlarını idempotent biçimde oluşturur.
+ * Masa Tenisi Rehberi'nin ihtiyaç duyduğu Directus koleksiyonlarını idempotent biçimde oluşturur.
  * Hepsi "tt-turkiye" klasörünün altında ve ttt_ önekiyle durur; bu paylaşımlı Directus'taki
  * diğer uygulamalara dokunmaz. Ayrıca salt-okunur bir hesap açar:
  *
@@ -36,7 +36,7 @@ import {
 import type { DirectusField, NestedPartial } from "@directus/sdk";
 
 const GROUP = "tt-turkiye";
-const GROUP_NOTE = "Masa Tenisi Türkiye: kulüpler, salonlar, tesisler, koçlar, iller, rehber yazıları ve site ayarları";
+const GROUP_NOTE = "Masa Tenisi Rehberi: kulüpler, salonlar, tesisler, koçlar, iller, rehber yazıları ve site ayarları";
 
 const url = process.env.DIRECTUS_URL ?? "https://directus-kips-u25134.vm.elestio.app";
 const token = process.env.DIRECTUS_TOKEN;

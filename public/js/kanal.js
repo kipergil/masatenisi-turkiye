@@ -1,4 +1,4 @@
-/* Masa Tenisi Türkiye: /kanallar sayfasında arama, kategori süzme ve sıralama.
+/* Masa Tenisi Rehberi: /kanallar sayfasında arama, kategori süzme ve sıralama.
    Liste sunucudan düz HTML gelir; süzgeçler ana sayfadaki gibi açılır menülerdedir. */
 (function () {
   "use strict";

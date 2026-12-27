@@ -1,4 +1,4 @@
-/* Masa Tenisi Türkiye: masa başlıktır, geri kalan her şey sakin durur. */
+/* Masa Tenisi Rehberi: masa başlıktır, geri kalan her şey sakin durur. */
 
 :root {
   --paper: #f7f5ef;
@@ -364,7 +364,7 @@ a.org-btn { text-decoration: none; }
 .notfound h1 { margin: 0 0 8px; color: var(--ink); }
 .notfound-code { margin: 0; font-size: 3rem; font-weight: 800; color: var(--ball); line-height: 1; }
 
-/* ---------- Masa Tenisi Türkiye: akış, gelişmiş arama, il sayfaları ---------- */
+/* ---------- Masa Tenisi Rehberi: akış, gelişmiş arama, il sayfaları ---------- */
 a.chip { text-decoration: none; color: var(--ink); }
 .wrap-chips { flex-wrap: wrap; overflow: visible; }
 .feed { display: flex; flex-direction: column; gap: 10px; }
@@ -777,3 +777,8 @@ a.opt[aria-current="page"] { font-weight: 700; }
 .cluster.cluster--sp { box-shadow: 0 0 0 4px #f2b705, 0 2px 6px rgba(0,0,0,.35); }
 .row--plus .actions { flex-wrap: wrap; row-gap: 8px; }
 .paket-tablo { overflow-x: auto; } .paket-tablo td:not(:first-child), .paket-tablo th:not(:first-child) { text-align: center; width: 72px; }
+
+/* marka: ad + açıklama satırı */
+.brand-txt { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-slogan { font-size: .72rem; font-weight: 500; opacity: .75; letter-spacing: .01em; }
+@media (max-width: 420px) { .brand-slogan { display: none; } }

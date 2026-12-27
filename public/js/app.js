@@ -1,4 +1,4 @@
-/* Masa Tenisi Türkiye: arama, filtreler, sıralama, liste ve harita. Düz JS, derleme adımı yok.
+/* Masa Tenisi Rehberi: arama, filtreler, sıralama, liste ve harita. Düz JS, derleme adımı yok.
    Sunucu her sayfayı düz HTML olarak gönderir; bu betik veriyi /data/kayitlar.json'dan alıp listeyi canlandırır. */
 (function () {
   "use strict";
@@ -272,7 +272,7 @@
     }
     document.getElementById("subheading").textContent = sub;
     var changed = state.tip !== scope.tip || state.il !== scope.il || state.ilce !== scope.ilce;
-    if (changed || state.q) document.title = t + " · Masa Tenisi Türkiye";
+    if (changed || state.q) document.title = t + " · Masa Tenisi Rehberi";
     var info = document.getElementById("scope-info");
     if (info) info.hidden = changed;
     var intro = document.getElementById("scope-intro");
