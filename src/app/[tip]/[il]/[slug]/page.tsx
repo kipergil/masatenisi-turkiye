@@ -1,3 +1,4 @@
+import { ReklamAlani } from "@/components/reklam";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs, JsonLd, OutIcon, PhoneIcon, PinIcon, ShareIcon, SiteFooter, SiteNav, StarIcon } from "@/components/chrome";
@@ -116,8 +117,10 @@ export default async function KayitPage({ params }: Props) {
                   <PinIcon className="org-ico" /><span className="visually-hidden">Konum: </span><span>{yerText(k)}</span>
                 </a>
                 <span className="tag">{t.ad}</span>
+                {k.sponsor ? <span className="sp-badge" title="Ücretli öne çıkarma">Sponsorlu</span> : null}
               </div>
               <h1 className="detail-title">{k.ad}</h1>
+              {k.sponsor && k.sponsorMetni ? <p className="sp-text">{k.sponsorMetni}</p> : null}
               {k.puan != null ? (
                 <p className="detail-rating">
                   <StarIcon /> Google Haritalar&apos;da {String(k.puan).replace(".", ",")} puan{k.yorum != null ? `, ${k.yorum} yorum` : ""}
@@ -129,7 +132,7 @@ export default async function KayitPage({ params }: Props) {
             <div className="detail-actions">
               {tel ? <a className="btn primary" style={{ marginLeft: 0 }} href={tel}><PhoneIcon /><span>Ara: {telefonlar[0]}</span></a> : null}
               <a className="btn" href={mapsLink(k)} target="_blank" rel="noopener nofollow"><PinIcon /><span>{kesin || k.mapsUrl ? "Yol tarifi" : "Haritada ara"}</span></a>
-              {k.web ? <a className="btn" href={k.web} target="_blank" rel="noopener nofollow"><OutIcon /><span>Web sitesi</span></a> : null}
+              {k.web ? <a className="btn" href={k.web} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}><OutIcon /><span>Web sitesi</span></a> : null}
               {email ? <a className="btn" href={`mailto:${email}`}><span>E-posta</span></a> : null}
               {k.instagram ? <a className="btn" href={k.instagram} target="_blank" rel="noopener nofollow"><span>Instagram</span></a> : null}
               <button type="button" className="btn" id="share" data-share="1"><ShareIcon /><span>Paylaş</span></button>
@@ -156,6 +159,8 @@ export default async function KayitPage({ params }: Props) {
                     <p className="detail-note">Ücretler kaynaktan derlendiği tarihe aittir; güncelini yerden teyit edin. Karşılaştırmak için <a href="/masa-tenisi-ucretleri">masa tenisi ücretleri</a> sayfasına bakın.</p>
                   </section>
                 ) : null}
+
+                <ReklamAlani yer="detay" />
 
                 {sss.length ? (
                   <section className="detail-section">
@@ -207,7 +212,7 @@ export default async function KayitPage({ params }: Props) {
                     {k.adres ? <div><dt>Adres</dt><dd>{k.adres}</dd></div> : null}
                     {telefonlar.length ? <div><dt>Telefon</dt><dd>{telefonlar.map((x) => { const h = telHref(x); return <span className="side-line" key={x}>{h ? <a href={h}>{x}</a> : x}</span>; })}</dd></div> : null}
                     {k.saatler ? <div><dt>Çalışma saatleri</dt><dd>{k.saatler}</dd></div> : null}
-                    {k.web ? <div><dt>Web</dt><dd><a href={k.web} target="_blank" rel="noopener nofollow">{hostOf(k.web)}</a></dd></div> : null}
+                    {k.web ? <div><dt>Web</dt><dd><a href={k.web} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}>{hostOf(k.web)}</a></dd></div> : null}
                     {email ? <div><dt>E-posta</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div> : null}
                     {k.instagram ? <div><dt>Instagram</dt><dd><a href={k.instagram} target="_blank" rel="noopener nofollow">@{k.instagram.replace(/\/$/, "").split("/").pop()}</a></dd></div> : null}
                     {kanallar.map((x) => <div key={x.slug}><dt>{PLATFORM_BY_KEY.get(x.platform)?.ad ?? x.platform}</dt><dd><a href={x.url} target="_blank" rel="noopener nofollow">{x.kullaniciAdi || hostOf(x.url) || x.ad}</a></dd></div>)}

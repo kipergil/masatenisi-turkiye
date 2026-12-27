@@ -38,6 +38,9 @@ export interface Kayit {
   kaynakTuru: string;
   /** "Önerilen" sıralaması: bilgi doluluğu ve puan */
   skor: number;
+  /** Süresi geçmemiş ücretli öne çıkarma */
+  sponsor: boolean;
+  sponsorMetni: string;
   updated: string | null;
 }
 
@@ -74,7 +77,7 @@ export function safeUrl(u: unknown): string {
   }
 }
 
-function skor(r: Omit<Kayit, "skor">): number {
+function skor(r: Omit<Kayit, "skor" | "sponsor" | "sponsorMetni">): number {
   let s = 0;
   if (r.telefon) s += 3;
   if (r.adres) s += 3;
@@ -122,6 +125,8 @@ function toKayit(r: any): Kayit {
     kaynakUrl: safeUrl(r.kaynak_url),
     kaynakTuru: s(r.kaynak_turu),
     updated: r.date_updated ?? null,
+    sponsor: r.sponsorlu === true && (!r.sponsor_bitis || String(r.sponsor_bitis).slice(0, 10) >= new Date().toISOString().slice(0, 10)),
+    sponsorMetni: s(r.sponsor_metni).slice(0, 160),
   };
   return { ...base, skor: skor(base) };
 }
@@ -129,7 +134,7 @@ function toKayit(r: any): Kayit {
 const tr = new Intl.Collator("tr");
 export const adSirasi = (a: { ad: string }, b: { ad: string }) => tr.compare(a.ad, b.ad);
 /** Varsayılan sıra: bilgisi en dolu ve en iyi puanlı kayıtlar önce. */
-export const onerilenSira = (a: Kayit, b: Kayit) => b.skor - a.skor || tr.compare(a.ad, b.ad);
+export const onerilenSira = (a: Kayit, b: Kayit) => Number(b.sponsor) - Number(a.sponsor) || b.skor - a.skor || tr.compare(a.ad, b.ad);
 
 /**
  * Süreç başına tek okuma. Site binden fazla sayfa üretir ve hepsi aynı dört listeyi kullanır; her sayfa
@@ -240,7 +245,7 @@ export function publicKayit(k: Kayit) {
     slug: k.slug, tip: k.tip, c: tipIndex(k.tip), ad: k.ad, bolge: k.bolge, il: k.il, ilSlug: k.ilSlug, ilce: k.ilce, ilceSlug: k.ilceSlug,
     adres: k.adres, telefon: k.telefon, web: k.web, instagram: k.instagram, hizmetler: k.hizmetler, etiketler: k.etiketler,
     kocAdlari: k.kocAdlari, ucret: k.ucret, yasSeviye: k.yasSeviye, saatler: k.saatler, puan: k.puan, yorum: k.yorum,
-    lat: k.lat, lng: k.lng, hassasiyet: k.hassasiyet, skor: k.skor,
+    lat: k.lat, lng: k.lng, hassasiyet: k.hassasiyet, skor: k.skor, ...(k.sponsor ? { sp: 1 } : {}),
   };
 }
 

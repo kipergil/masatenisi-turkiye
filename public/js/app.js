@@ -112,7 +112,7 @@
   function sorted(list) {
     var s = state.sirala;
     var by = {
-      onerilen: function (a, b) { return b.skor - a.skor || tr.compare(a.ad, b.ad); },
+      onerilen: function (a, b) { return (b.sp || 0) - (a.sp || 0) || b.skor - a.skor || tr.compare(a.ad, b.ad); },
       ad: function (a, b) { return tr.compare(a.ad, b.ad); },
       il: function (a, b) { return tr.compare(a.il, b.il) || tr.compare(a.ilce || "\uffff", b.ilce || "\uffff") || tr.compare(a.ad, b.ad); },
       puan: function (a, b) { return (b.puan || 0) - (a.puan || 0) || (b.yorum || 0) - (a.yorum || 0) || tr.compare(a.ad, b.ad); },
@@ -292,11 +292,12 @@
     if (k.yasSeviye) facts.push("<li><b>Yaş / seviye</b> " + esc(clip(k.yasSeviye, 60)) + "</li>");
     var tel = C.telHref(k.telefon);
     var d = state.sirala === "yakin" && state.konum && k.lat != null ? km(k) : null;
-    return '<article class="row cat-' + k.c + '">' +
+    return '<article class="row cat-' + k.c + (k.sp ? ' row--sp' : '') + '">' +
       '<p class="row-org"><a class="org-btn" href="' + yerHref + '" data-yer="' + esc(k.ilSlug + "|" + (k.ilceSlug || "")) + '" title="' + esc(yer) + ' kayıtlarını göster">' + ICON.pinSmall +
         '<span class="visually-hidden">Konum: </span><span>' + esc(yer) + '</span></a>' +
         (d != null ? '<span class="dist">' + (k.hassasiyet === "adres" ? "" : "≈ ") + C.num(d < 10 ? d.toFixed(1) : Math.round(d)) + ' km</span>' : "") + '</p>' +
       '<div class="row-when"><span class="tag">' + esc(TIP[k.tip].ad) + '</span>' +
+        (k.sp ? '<span class="sp-badge" title="Ücretli öne çıkarma">Sponsorlu</span>' : "") +
         (k._acik === true ? '<span class="open-now">Şu an açık</span>' : "") +
         (k.puan != null ? '<span class="row-rate" title="Google puanı">' + ICON.star + C.num(k.puan) + (k.yorum != null ? ' <small>(' + k.yorum + ')</small>' : "") + '</span>' : "") + '</div>' +
       '<div class="row-body">' +
@@ -326,6 +327,16 @@
     return '<div class="empty"><p>Bu filtrelere uyan kayıt yok. Daha geniş bir bölge ya da başka bir tür deneyin.</p>' +
       '<button type="button" class="btn" data-reset="1">Tüm kayıtları göster</button></div>';
   }
+  // Reklam açıksa listede 4. kayıttan sonra ve sonra her 10 kayıtta bir yer ayrılmış reklam alanı.
+  var RES = document.getElementById("results");
+  var AD = RES && RES.getAttribute("data-ad-client") ? { c: RES.getAttribute("data-ad-client"), s: RES.getAttribute("data-ad-slot") } : null;
+  function adHTML() {
+    return '<aside class="ad ad--liste" aria-label="Reklam"><span class="ad-l">Reklam</span><ins class="adsbygoogle" style="display:block" data-ad-client="' +
+      esc(AD.c) + '" data-ad-slot="' + esc(AD.s) + '" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>';
+  }
+  function rowsWithAds(list) {
+    return list.map(function (k, i) { return rowHTML(k) + (AD && (i === 3 || (i > 3 && (i - 3) % 10 === 0)) && i < list.length - 1 ? adHTML() : ""); }).join("");
+  }
   function renderList(list) {
     var box = document.getElementById("view-list");
     if (!list.length) { box.innerHTML = emptyHTML(); return; }
@@ -344,12 +355,13 @@
       });
       h += '</div></section>';
     } else {
-      h = '<div class="feed">' + shown.map(rowHTML).join("") + '</div>';
+      h = '<div class="feed">' + rowsWithAds(shown) + '</div>';
     }
     if (list.length > shown.length) {
       h += '<p class="more"><button type="button" class="btn primary" data-more="1">Daha fazla göster (' + (list.length - shown.length) + ' kayıt daha)</button></p>';
     }
     box.innerHTML = h;
+    if (AD && window.TTT_REKLAM) window.TTT_REKLAM.doldur();
   }
 
   // ---------- harita ----------

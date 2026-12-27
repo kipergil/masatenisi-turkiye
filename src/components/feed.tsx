@@ -3,6 +3,7 @@ import { KayitList } from "@/components/kayit-list";
 import { LegacyScripts } from "@/components/legacy-scripts";
 import type { Kayit } from "@/lib/data";
 import { kursHref } from "@/lib/kurs";
+import { ADSENSE_CLIENT, ADSENSE_SLOT, REKLAM_ACIK } from "@/lib/reklam";
 import { TIPLER, tipIndex } from "@/lib/tipler";
 
 export type View = "liste" | "harita";
@@ -127,7 +128,7 @@ export function Feed(p: FeedProps) {
       </div>
 
       }
-      <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""}>
+      <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""} {...(REKLAM_ACIK && ADSENSE_SLOT.liste ? { "data-ad-client": ADSENSE_CLIENT, "data-ad-slot": ADSENSE_SLOT.liste } : {})}>
         <div className="wrap">
           {p.intro ? <div className="intro" id="scope-intro">{p.intro}</div> : null}
           <div className="results-head">

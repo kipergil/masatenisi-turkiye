@@ -1,3 +1,4 @@
+import { ReklamAlani } from "@/components/reklam";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
@@ -85,6 +86,7 @@ export default async function RehberYazi({ params }: Props) {
           <h1>{page.title}</h1>
           {/* Gövde Directus'ta (ttt_pages) site sahibi tarafından düzenlenir. */}
           <div dangerouslySetInnerHTML={{ __html: page.body ?? "" }} />
+          <ReklamAlani yer="yazi" />
           {ilgili.length ? (
             <section className="rehber-ilgili" aria-labelledby="ilgili-h">
               <h2 id="ilgili-h">Bu yazıdan sonra</h2>

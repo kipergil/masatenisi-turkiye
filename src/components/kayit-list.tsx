@@ -18,7 +18,7 @@ export function Row({ k }: { k: Kayit }) {
     ["Yaş / seviye", clip(k.yasSeviye, 60)],
   ];
   return (
-    <article className={`row ${catClass(k)}`}>
+    <article className={`row ${catClass(k)}${k.sponsor ? " row--sp" : ""}`}>
       <p className="row-org">
         <a className="org-btn" href={k.ilce ? ilceHref(k.ilSlug, k.ilceSlug) : ilHref(k.ilSlug)} title={`${yerText(k)} kayıtlarını göster`}>
           <PinIcon className="org-ico" /><span className="visually-hidden">Konum: </span><span>{yerText(k)}</span>
@@ -26,6 +26,7 @@ export function Row({ k }: { k: Kayit }) {
       </p>
       <div className="row-when">
         <span className="tag">{t.ad}</span>
+        {k.sponsor ? <span className="sp-badge" title="Ücretli öne çıkarma">Sponsorlu</span> : null}
         {k.puan != null ? (
           <span className="row-rate" title="Google puanı"><StarIcon />{tr(k.puan)}{k.yorum != null ? <> <small>({k.yorum})</small></> : null}</span>
         ) : null}

@@ -1,3 +1,4 @@
+import { ILETISIM_EPOSTA } from "@/lib/reklam";
 import type { MetadataRoute } from "next";
 import { getIller, getKayitlar, getPages, getSettings } from "@/lib/data";
 import { ilHref, ilceHref, kayitHref, tipHref, tipIlHref } from "@/lib/seo";
@@ -28,6 +29,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs("/rehber"), changeFrequency: "monthly", priority: 0.6 },
     { url: abs("/hakkinda"), changeFrequency: "monthly", priority: 0.3 },
     { url: abs("/araclar"), changeFrequency: "monthly", priority: 0.4 },
+    { url: abs("/gizlilik"), changeFrequency: "yearly", priority: 0.2 },
+    ...(ILETISIM_EPOSTA ? [{ url: abs("/reklam"), changeFrequency: "monthly" as const, priority: 0.3 }] : []),
   ];
   out[0]!.lastModified = enYeni(all);
   for (const t of TIPLER) out.push({ url: abs(tipHref(t)), lastModified: enYeni(all.filter((k) => k.tip === t.key)), changeFrequency: "weekly", priority: 0.8 });
