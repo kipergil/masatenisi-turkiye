@@ -128,6 +128,7 @@ export function kayitJsonLd(k: Kayit, pageUrl: string) {
     ...(k.telefon ? { telephone: k.telefon.split(/[;,]/)[0]!.trim() } : {}),
     ...(k.email ? { email: k.email.split(/[;,\s]/)[0] } : {}),
     ...(sameAs.length ? { sameAs } : {}),
+    ...(k.sp?.gorsel ? { image: [k.sp.gorsel, ...k.sp.galeri].slice(0, 4) } : {}),
   };
   if (t.schema === "Person") {
     return {

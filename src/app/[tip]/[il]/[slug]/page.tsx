@@ -1,4 +1,6 @@
 import { ReklamAlani } from "@/components/reklam";
+import { SponsorKart, SponsorProfil } from "@/components/sponsor";
+import { gunlukSira, sponsorUrl } from "@/lib/sponsor";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs, JsonLd, OutIcon, PhoneIcon, PinIcon, ShareIcon, SiteFooter, SiteNav, StarIcon } from "@/components/chrome";
@@ -73,6 +75,12 @@ export default async function KayitPage({ params }: Props) {
   const kendi = new Set([k.instagram, k.web].filter(Boolean).map(norm));
   const kanallar = kanalTum.filter((x) => kendi.has(norm(x.url)) || adNorm(x.ad) === adNorm(k.ad)).filter((x) => !(x.platform === "instagram" && k.instagram && norm(x.url) === norm(k.instagram)));
   const ilList = all.filter((x) => x.ilSlug === k.ilSlug);
+  // Premium: aynı ildeki diğer kayıtların sayfalarında "Bölgede öne çıkan" (önce aynı tür).
+  const oneCikan = gunlukSira(ilList.filter((x) => x.slug !== k.slug && x.sp?.paket === "premium"), k.slug)
+    .sort((a, b) => Number(b.tip === k.tip) - Number(a.tip === k.tip))
+    .slice(0, 2);
+  const webHref = k.sponsor ? sponsorUrl(k.web, "detay-web") : k.web;
+  const cta = k.sp && k.sp.paket !== "temel" ? k.sp.cta : null;
   const hasPin = k.lat != null && k.lng != null;
   const kesin = k.hassasiyet === "adres";
   const tel = telHref(k.telefon);
@@ -130,9 +138,12 @@ export default async function KayitPage({ params }: Props) {
             </header>
 
             <div className="detail-actions">
-              {tel ? <a className="btn primary" style={{ marginLeft: 0 }} href={tel}><PhoneIcon /><span>Ara: {telefonlar[0]}</span></a> : null}
+              {cta ? (cta.url.startsWith("tel:")
+                ? <a className="btn primary sp-cta" style={{ marginLeft: 0 }} href={cta.url}>{cta.metin}</a>
+                : <a className="btn primary sp-cta" style={{ marginLeft: 0 }} href={sponsorUrl(cta.url, "detay-cta")} target="_blank" rel="noopener sponsored">{cta.metin}<OutIcon /></a>) : null}
+              {tel ? <a className={cta ? "btn" : "btn primary"} style={{ marginLeft: 0 }} href={tel}><PhoneIcon /><span>Ara: {telefonlar[0]}</span></a> : null}
               <a className="btn" href={mapsLink(k)} target="_blank" rel="noopener nofollow"><PinIcon /><span>{kesin || k.mapsUrl ? "Yol tarifi" : "Haritada ara"}</span></a>
-              {k.web ? <a className="btn" href={k.web} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}><OutIcon /><span>Web sitesi</span></a> : null}
+              {k.web ? <a className="btn" href={webHref} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}><OutIcon /><span>Web sitesi</span></a> : null}
               {email ? <a className="btn" href={`mailto:${email}`}><span>E-posta</span></a> : null}
               {k.instagram ? <a className="btn" href={k.instagram} target="_blank" rel="noopener nofollow"><span>Instagram</span></a> : null}
               <button type="button" className="btn" id="share" data-share="1"><ShareIcon /><span>Paylaş</span></button>
@@ -151,6 +162,8 @@ export default async function KayitPage({ params }: Props) {
                   ) : null}
                   {k.notlar ? <p className="detail-note">Not: {k.notlar}</p> : null}
                 </section>
+
+                <SponsorProfil k={k} />
 
                 {ucretler.length ? (
                   <section className="detail-section" aria-labelledby="price-h">
@@ -212,7 +225,7 @@ export default async function KayitPage({ params }: Props) {
                     {k.adres ? <div><dt>Adres</dt><dd>{k.adres}</dd></div> : null}
                     {telefonlar.length ? <div><dt>Telefon</dt><dd>{telefonlar.map((x) => { const h = telHref(x); return <span className="side-line" key={x}>{h ? <a href={h}>{x}</a> : x}</span>; })}</dd></div> : null}
                     {k.saatler ? <div><dt>Çalışma saatleri</dt><dd>{k.saatler}</dd></div> : null}
-                    {k.web ? <div><dt>Web</dt><dd><a href={k.web} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}>{hostOf(k.web)}</a></dd></div> : null}
+                    {k.web ? <div><dt>Web</dt><dd><a href={webHref} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}>{hostOf(k.web)}</a></dd></div> : null}
                     {email ? <div><dt>E-posta</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div> : null}
                     {k.instagram ? <div><dt>Instagram</dt><dd><a href={k.instagram} target="_blank" rel="noopener nofollow">@{k.instagram.replace(/\/$/, "").split("/").pop()}</a></dd></div> : null}
                     {kanallar.map((x) => <div key={x.slug}><dt>{PLATFORM_BY_KEY.get(x.platform)?.ad ?? x.platform}</dt><dd><a href={x.url} target="_blank" rel="noopener nofollow">{x.kullaniciAdi || hostOf(x.url) || x.ad}</a></dd></div>)}
@@ -220,11 +233,17 @@ export default async function KayitPage({ params }: Props) {
                   </dl>
                   {hasPin ? (
                     <>
-                      <div id="detail-map" role="region" aria-label="Konum haritası" data-lat={k.lat!} data-lng={k.lng!} data-hassasiyet={k.hassasiyet ?? "il"} data-cat={catClass(k).slice(4)} data-title={k.ad} />
+                      <div id="detail-map" role="region" aria-label="Konum haritası" data-lat={k.lat!} data-lng={k.lng!} data-hassasiyet={k.hassasiyet ?? "il"} data-cat={catClass(k).slice(4)} data-title={k.ad} {...(k.sp && k.sp.paket !== "temel" ? { "data-sp": "1" } : {})} />
                       <p className="detail-note">{kesin ? "Konum adres düzeyinde." : HASSASIYET[k.hassasiyet ?? "il"]}</p>
                     </>
                   ) : <p className="detail-note">Bu kaydın konumu bilinmiyor.</p>}
                 </section>
+                {oneCikan.length ? (
+                  <section className="side-box side-sp" aria-label="Bölgede öne çıkan">
+                    <p className="side-sp-h">{k.il} bölgesinde öne çıkan</p>
+                    {oneCikan.map((x) => <SponsorKart key={x.slug} k={x} yer="rakip-detay" kompakt />)}
+                  </section>
+                ) : null}
                 {k.kaynakUrl || k.updated ? (
                   <section className="side-box side-source">
                     {k.kaynakUrl ? (

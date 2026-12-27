@@ -3,6 +3,7 @@ import { cache } from "react";
 import { readItems, readSingleton } from "@directus/sdk";
 import { REVALIDATE, directus } from "@/lib/directus";
 import { TIPLER, TIP_BY_KEY, tipIndex } from "@/lib/tipler";
+import { PAKET_SIRA, type SponsorBilgi, type SponsorPaket, gunlukSira, sponsorUrl, youtubeId } from "@/lib/sponsor";
 
 export type Hassasiyet = "adres" | "mahalle" | "ilce" | "il" | null;
 
@@ -41,6 +42,8 @@ export interface Kayit {
   /** Süresi geçmemiş ücretli öne çıkarma */
   sponsor: boolean;
   sponsorMetni: string;
+  /** Etkin sponsorluğun paketi ve içeriği; sponsor değilse null */
+  sp: SponsorBilgi | null;
   updated: string | null;
 }
 
@@ -77,7 +80,7 @@ export function safeUrl(u: unknown): string {
   }
 }
 
-function skor(r: Omit<Kayit, "skor" | "sponsor" | "sponsorMetni">): number {
+function skor(r: Omit<Kayit, "skor" | "sponsor" | "sponsorMetni" | "sp">): number {
   let s = 0;
   if (r.telefon) s += 3;
   if (r.adres) s += 3;
@@ -125,16 +128,30 @@ function toKayit(r: any): Kayit {
     kaynakUrl: safeUrl(r.kaynak_url),
     kaynakTuru: s(r.kaynak_turu),
     updated: r.date_updated ?? null,
-    sponsor: r.sponsorlu === true && (!r.sponsor_bitis || String(r.sponsor_bitis).slice(0, 10) >= new Date().toISOString().slice(0, 10)),
-    sponsorMetni: s(r.sponsor_metni).slice(0, 160),
   };
-  return { ...base, skor: skor(base) };
+  const aktif = r.sponsorlu === true && (!r.sponsor_bitis || String(r.sponsor_bitis).slice(0, 10) >= new Date().toISOString().slice(0, 10));
+  const paket: SponsorPaket = r.sponsor_paket in PAKET_SIRA ? r.sponsor_paket : "temel";
+  const ctaUrl = s(r.sponsor_cta_url).startsWith("tel:") ? s(r.sponsor_cta_url) : safeUrl(r.sponsor_cta_url);
+  const sp: SponsorBilgi | null = aktif
+    ? {
+        paket,
+        metin: s(r.sponsor_metni).slice(0, 160),
+        kampanya: s(r.sponsor_kampanya).slice(0, 60),
+        gorsel: safeUrl(r.sponsor_gorsel),
+        galeri: (Array.isArray(r.sponsor_galeri) ? r.sponsor_galeri : []).map(safeUrl).filter(Boolean).slice(0, 8),
+        aciklama: s(r.sponsor_aciklama).slice(0, 2000),
+        video: youtubeId(s(r.sponsor_video)),
+        cta: ctaUrl ? { metin: s(r.sponsor_cta_metni).slice(0, 30) || "İletişime geç", url: ctaUrl } : null,
+      }
+    : null;
+  return { ...base, skor: skor(base), sponsor: aktif, sponsorMetni: sp?.metin ?? "", sp };
 }
 
 const tr = new Intl.Collator("tr");
 export const adSirasi = (a: { ad: string }, b: { ad: string }) => tr.compare(a.ad, b.ad);
 /** Varsayılan sıra: bilgisi en dolu ve en iyi puanlı kayıtlar önce. */
-export const onerilenSira = (a: Kayit, b: Kayit) => Number(b.sponsor) - Number(a.sponsor) || b.skor - a.skor || tr.compare(a.ad, b.ad);
+const spSira = (k: Kayit) => (k.sp ? PAKET_SIRA[k.sp.paket] : 0);
+export const onerilenSira = (a: Kayit, b: Kayit) => spSira(b) - spSira(a) || b.skor - a.skor || tr.compare(a.ad, b.ad);
 
 /**
  * Süreç başına tek okuma. Site binden fazla sayfa üretir ve hepsi aynı dört listeyi kullanır; her sayfa
@@ -245,7 +262,12 @@ export function publicKayit(k: Kayit) {
     slug: k.slug, tip: k.tip, c: tipIndex(k.tip), ad: k.ad, bolge: k.bolge, il: k.il, ilSlug: k.ilSlug, ilce: k.ilce, ilceSlug: k.ilceSlug,
     adres: k.adres, telefon: k.telefon, web: k.web, instagram: k.instagram, hizmetler: k.hizmetler, etiketler: k.etiketler,
     kocAdlari: k.kocAdlari, ucret: k.ucret, yasSeviye: k.yasSeviye, saatler: k.saatler, puan: k.puan, yorum: k.yorum,
-    lat: k.lat, lng: k.lng, hassasiyet: k.hassasiyet, skor: k.skor, ...(k.sponsor ? { sp: 1 } : {}),
+    lat: k.lat, lng: k.lng, hassasiyet: k.hassasiyet, skor: k.skor,
+    // Sponsor: sp = paket düzeyi (1 temel, 2 plus, 3 premium); Plus ve üstünde kart için görsel, kampanya ve düğme.
+    ...(k.sp ? { sp: PAKET_SIRA[k.sp.paket] } : {}),
+    ...(k.sp && k.sp.paket !== "temel"
+      ? { spImg: k.sp.gorsel, spKmp: k.sp.kampanya, spMetin: k.sp.metin, ...(k.sp.cta ? { spCta: { metin: k.sp.cta.metin, url: sponsorUrl(k.sp.cta.url, "liste-kart") } } : {}) }
+      : {}),
   };
 }
 
@@ -260,4 +282,9 @@ export async function getFeed(tip?: string) {
     tipler: TIPLER.map((t) => ({ key: t.key, slug: t.slug, ad: t.ad, cogul: t.cogul, kucuk: t.kucuk })),
     kayitlar: list.map(publicKayit),
   };
+}
+
+/** Vitrin adayları: süresi geçmemiş Premium sponsorlar, her gün dönen sırayla. */
+export function vitrinSec(list: Kayit[], tuz: string, n = 3): Kayit[] {
+  return gunlukSira(list.filter((k) => k.sp?.paket === "premium"), tuz).slice(0, n);
 }

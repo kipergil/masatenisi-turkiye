@@ -1,5 +1,6 @@
 import { Crumbs, JsonLd, type NavKey, SiteFooter, SiteNav } from "@/components/chrome";
 import { KayitList } from "@/components/kayit-list";
+import { Vitrin } from "@/components/sponsor";
 import { LegacyScripts } from "@/components/legacy-scripts";
 import type { Kayit } from "@/lib/data";
 import { kursHref } from "@/lib/kurs";
@@ -18,6 +19,8 @@ export interface FeedProps {
   crumbs?: { name: string; path?: string }[];
   /** Kahraman alanında başlığın altındaki ek içerik (ana sayfadaki arama formu) */
   heroExtra?: React.ReactNode;
+  /** Premium sponsor vitrini: sonuçların başında, kapsam değişince gizlenir. */
+  vitrin?: { list: Kayit[]; baslik: string; yer: string };
   /** Büyük kahraman alanındaki sayılar (yalnızca ana sayfa) */
   kpis?: { num: number; label: string; href?: string }[];
   /** Kapsamdaki kayıtlar, önerilen sırada */
@@ -130,6 +133,7 @@ export function Feed(p: FeedProps) {
       }
       <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""} {...(REKLAM_ACIK && ADSENSE_SLOT.liste ? { "data-ad-client": ADSENSE_CLIENT, "data-ad-slot": ADSENSE_SLOT.liste } : {})}>
         <div className="wrap">
+          {p.vitrin ? <Vitrin {...p.vitrin} /> : null}
           {p.intro ? <div className="intro" id="scope-intro">{p.intro}</div> : null}
           <div className="results-head">
             <h2 id="heading" aria-live="polite">{p.heading}</h2>

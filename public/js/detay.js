@@ -37,10 +37,26 @@
   if (kesin) {
     L.marker([lat, lng], {
       title: el.dataset.title || "",
-      icon: L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 26], html: '<div class="pin cat-' + (el.dataset.cat || 0) + '"><span></span></div>' })
+      icon: L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 26], html: '<div class="pin cat-' + (el.dataset.cat || 0) + (el.dataset.sp ? " pin--sp" : "") + '"><span></span></div>' })
     }).addTo(map);
   } else {
     L.circle([lat, lng], { radius: { mahalle: 700, ilce: 3000 }[el.dataset.hassasiyet] || 9000, color: "#17408b", weight: 2, dashArray: "6 6", fillOpacity: 0.08 }).addTo(map);
   }
   }
+})();
+
+// Sponsor videosu: tıklanınca youtube-nocookie ile yüklenir.
+(function () {
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".video-btn");
+    if (!b) return;
+    var box = b.parentNode, id = box.getAttribute("data-yt");
+    if (!/^[\w-]{11}$/.test(id || "")) return;
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    f.title = b.getAttribute("aria-label") || "Video";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    box.replaceChild(f, b);
+  });
 })();

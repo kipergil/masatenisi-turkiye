@@ -1,6 +1,6 @@
 import { Feed, type View } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
-import { getIller, getKanallar, getKayitlar, getPages, tipSayim } from "@/lib/data";
+import { getIller, getKanallar, getKayitlar, vitrinSec, getPages, tipSayim } from "@/lib/data";
 import { PLATFORMLAR } from "@/lib/kanal";
 import { faqJsonLd, ilHref, listJsonLd, siteJsonLd, tipHref } from "@/lib/seo";
 import { BOLGELER, TIPLER, tipIndex } from "@/lib/tipler";
@@ -69,6 +69,7 @@ export async function Home({ view }: { view: View }) {
   );
   return (
     <Feed
+      vitrin={{ list: vitrinSec(all, "ana", 3), baslik: "Öne çıkanlar", yer: "ana-sayfa-vitrin" }}
       view={view}
       heroExtra={view === "liste" ? bulucu : undefined}
       nav={view}

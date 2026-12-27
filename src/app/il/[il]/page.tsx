@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
-import { getIller, getKanallar, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
+import { getIller, getKanallar, getKayitlar, vitrinSec, ilceSayim, tipSayim } from "@/lib/data";
 import { kursHref, kursVerir } from "@/lib/kurs";
 import { PLATFORM_BY_KEY } from "@/lib/kanal";
 import { ilGiris, turOzeti, yerSss } from "@/lib/metin";
@@ -64,6 +64,7 @@ export default async function IlPage({ params }: Props) {
       view="liste"
       nav="iller"
       scope={{ il: il.slug }}
+      vitrin={{ list: vitrinSec(list, il.slug), baslik: `${de(il.ad)} öne çıkanlar`, yer: "il-vitrin" }}
       crumbs={[crumbs[0]!, crumbs[1]!, { name: il.ad }]}
       h1={`${de(il.ad)} masa tenisi oynanacak yerler`}
       lead={`${de(il.ad)} masa tenisi oynayabileceğiniz yerler ve ders alabileceğiniz kişiler: ${turOzeti(list)}. ${il.bolge} Bölgesi.`}

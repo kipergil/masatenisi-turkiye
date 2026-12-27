@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
-import { getIller, getKayitlar, ilceSayim } from "@/lib/data";
+import { getIller, getKayitlar, vitrinSec, ilceSayim } from "@/lib/data";
 import { turOzeti, yerSss } from "@/lib/metin";
 import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
@@ -63,6 +63,7 @@ export default async function IlcePage({ params }: Props) {
       view="liste"
       nav="iller"
       scope={{ il: il.slug, ilce: ilce.slug }}
+      vitrin={{ list: vitrinSec(list, ilce.slug), baslik: `${ilce.ad} bölgesinde öne çıkanlar`, yer: "ilce-vitrin" }}
       crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))}
       h1={`${ilce.ad} masa tenisi (${il.ad})`}
       lead={`${de(yer)} masa tenisi oynayabileceğiniz yerler ve ders alabileceğiniz kişiler: ${turOzeti(list)}.`}

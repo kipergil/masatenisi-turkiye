@@ -30,13 +30,24 @@ export default async function Reklam() {
           <p>{SITE_NAME}, Türkiye&apos;de masa tenisi oynayacak yer, kurs ve koç arayanların rehberi: 81 ilde {n.toLocaleString("tr")} kayıt, il il ve ilçe ilçe.
             Ziyaretçiler doğrudan &quot;nerede oynarım, kimden ders alırım&quot; sorusuyla geliyor.</p>
 
-          <h2>Sponsorlu kayıt</h2>
-          <ul>
-            <li>Kaydınız ilinizin, ilçenizin ve türünüzün listelerinde <strong>en üstte</strong> gösterilir.</li>
-            <li>Kartta ve detay sayfasında <strong>&quot;Sponsorlu&quot;</strong> etiketi ve öne çıkan bir çerçeve bulunur.</li>
-            <li>Detay sayfanızda kısa bir tanıtım metni (ör. &quot;İlk ders ücretsiz&quot;) ve web sitenize doğrudan bağlantı yer alır.</li>
-            <li>Adres, telefon, saat ve ücret bilgileriniz sizin verdiğiniz güncel bilgilerle tamamlanır.</li>
-          </ul>
+          <h2>Paketler</h2>
+          <div className="paket-tablo">
+            <table>
+              <thead><tr><th>Ne kazanırsınız?</th><th>Temel</th><th>Plus</th><th>Premium</th></tr></thead>
+              <tbody>
+                <tr><td>İlinizin, ilçenizin ve türünüzün listelerinde en üstte</td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td>&quot;Sponsorlu&quot; etiketi ve vurgulu kart</td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Detay sayfasında tek satırlık tanıtım, web sitenize bağlantı</td><td>✓</td><td>✓</td><td>✓</td></tr>
+                <tr><td>Zengin liste kartı: fotoğraf, kampanya şeridi (&quot;İlk ders ücretsiz&quot;) ve kendi düğmeniz (WhatsApp, rezervasyon, arama)</td><td></td><td>✓</td><td>✓</td></tr>
+                <tr><td>Haritada büyük, altın çerçeveli pin; bulunduğunuz küme de altınla işaretlenir</td><td></td><td>✓</td><td>✓</td></tr>
+                <tr><td>Genişletilmiş profil: fotoğraf galerisi, kendi tanıtım metniniz, YouTube videonuz</td><td></td><td>✓</td><td>✓</td></tr>
+                <tr><td>Ana sayfa, il ve ilçe sayfalarının başındaki &quot;Öne çıkanlar&quot; vitrini</td><td></td><td></td><td>✓</td></tr>
+                <tr><td>İlinizdeki diğer kulüp, salon ve koçların sayfalarında &quot;Bölgede öne çıkan&quot; kutusu</td><td></td><td></td><td>✓</td></tr>
+                <tr><td>Rehber yazılarının sonunda &quot;Bu konuda öne çıkanlar&quot;</td><td></td><td></td><td>✓</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Bir yerleşimde birden çok sponsor varsa sıra her gün değişir; herkes eşit süre önde görünür. Web sitenize giden bağlantılar <code>utm_source=masatenisirehberi</code> ile işaretlenir, böylece kendi analitiğinizde buradan gelen ziyaretçileri görürsünüz. Adres, telefon, saat ve ücret bilgileriniz sizin verdiğiniz güncel bilgilerle tamamlanır.</p>
           <p>Sponsorluk aylık ya da yıllık olabilir; süre bitince kayıt kendiliğinden normal sırasına döner. Sponsorlu olmayan kayıtlar da sitede ücretsiz kalmaya devam eder.</p>
 
           <h2>Kimler için?</h2>

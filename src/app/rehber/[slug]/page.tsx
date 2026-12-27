@@ -1,10 +1,10 @@
 import { ReklamAlani } from "@/components/reklam";
+import { SponsorKart } from "@/components/sponsor";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
-import { getPage, getPages } from "@/lib/data";
+import { getKayitlar, getPage, getPages, vitrinSec } from "@/lib/data";
 import { LinkGrid } from "@/components/sss";
-import { getKayitlar } from "@/lib/data";
 import { KURS_PATH, kursVerir } from "@/lib/kurs";
 import { breadcrumbJsonLd, seoTitle, metaDesc } from "@/lib/seo";
 import { UCRET_PATH } from "@/lib/ucret";
@@ -66,6 +66,8 @@ export default async function RehberYazi({ params }: Props) {
   const page = await getPage((await params).slug);
   if (!page || page.tur !== "rehber") notFound();
   const others = (await getPages()).filter((p) => p.tur === "rehber" && p.slug !== page.slug);
+  // Premium sponsorlar rehber yazılarında da görünür (her gün dönen sırayla, en çok 2).
+  const oneriler = vitrinSec(await getKayitlar(), page.slug, 2);
   const ilgili = await ilgiliBaglantilar(page.slug);
   const path = `/rehber/${page.slug}`;
   return (
@@ -86,6 +88,12 @@ export default async function RehberYazi({ params }: Props) {
           <h1>{page.title}</h1>
           {/* Gövde Directus'ta (ttt_pages) site sahibi tarafından düzenlenir. */}
           <div dangerouslySetInnerHTML={{ __html: page.body ?? "" }} />
+          {oneriler.length ? (
+            <aside className="rehber-sp" aria-label="Önerilen yerler">
+              <p className="vitrin-h"><span>Bu konuda öne çıkanlar</span><a href="/reklam" className="vitrin-ne">Sponsorlu · Bu nedir?</a></p>
+              <div className="vitrin-grid n2">{oneriler.map((k) => <SponsorKart key={k.slug} k={k} yer={`rehber-${page.slug}`} />)}</div>
+            </aside>
+          ) : null}
           <ReklamAlani yer="yazi" />
           {ilgili.length ? (
             <section className="rehber-ilgili" aria-labelledby="ilgili-h">

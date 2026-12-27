@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
-import { getIller, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
+import { getIller, getKayitlar, vitrinSec, ilceSayim, tipSayim } from "@/lib/data";
 import { yerSss } from "@/lib/metin";
 import { breadcrumbJsonLd, de, kucukBas, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
@@ -76,6 +76,7 @@ export default async function TipIlPage({ params }: Props) {
       view="liste"
       nav={null}
       scope={{ tip: t.key, il: il.slug }}
+      vitrin={{ list: vitrinSec(list, t.key + il.slug).length ? vitrinSec(list, t.key + il.slug) : vitrinSec(ilList, il.slug, 2), baslik: `${de(il.ad)} öne çıkanlar`, yer: "tur-il-vitrin" }}
       crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))}
       h1={title}
       lead={list.length

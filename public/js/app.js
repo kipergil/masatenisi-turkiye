@@ -277,6 +277,8 @@
     if (info) info.hidden = changed;
     var intro = document.getElementById("scope-intro");
     if (intro) intro.hidden = changed;
+    var vitrin = document.getElementById("scope-vitrin");
+    if (vitrin) vitrin.hidden = changed || !!state.q;
   }
 
   // ---------- liste ----------
@@ -292,7 +294,8 @@
     if (k.yasSeviye) facts.push("<li><b>Yaş / seviye</b> " + esc(clip(k.yasSeviye, 60)) + "</li>");
     var tel = C.telHref(k.telefon);
     var d = state.sirala === "yakin" && state.konum && k.lat != null ? km(k) : null;
-    return '<article class="row cat-' + k.c + (k.sp ? ' row--sp' : '') + '">' +
+    var plus = k.sp >= 2;
+    return '<article class="row cat-' + k.c + (k.sp ? ' row--sp' : '') + (plus ? ' row--plus' : '') + '">' +
       '<p class="row-org"><a class="org-btn" href="' + yerHref + '" data-yer="' + esc(k.ilSlug + "|" + (k.ilceSlug || "")) + '" title="' + esc(yer) + ' kayıtlarını göster">' + ICON.pinSmall +
         '<span class="visually-hidden">Konum: </span><span>' + esc(yer) + '</span></a>' +
         (d != null ? '<span class="dist">' + (k.hassasiyet === "adres" ? "" : "≈ ") + C.num(d < 10 ? d.toFixed(1) : Math.round(d)) + ' km</span>' : "") + '</p>' +
@@ -301,12 +304,17 @@
         (k._acik === true ? '<span class="open-now">Şu an açık</span>' : "") +
         (k.puan != null ? '<span class="row-rate" title="Google puanı">' + ICON.star + C.num(k.puan) + (k.yorum != null ? ' <small>(' + k.yorum + ')</small>' : "") + '</span>' : "") + '</div>' +
       '<div class="row-body">' +
+        (plus && (k.spImg || k.spKmp) ? '<a class="row-thumb" href="' + href(k) + '" tabindex="-1" aria-hidden="true">' +
+          (k.spImg ? '<img src="' + esc(k.spImg) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : "") +
+          (k.spKmp ? '<span class="spk-kampanya">' + esc(k.spKmp) + '</span>' : "") + '</a>' : "") +
         '<h3 class="row-title"><a href="' + href(k) + '">' + esc(k.ad) + '</a></h3>' +
+        (plus && k.spMetin ? '<p class="row-sp-metin">' + esc(k.spMetin) + '</p>' : "") +
         (k.adres ? '<p class="row-venue"><span>' + esc(k.adres) + '</span></p>' : "") +
         (k.hizmetler ? '<p class="row-span">' + esc(clip(k.hizmetler.split(";").map(function (x) { return x.trim(); }).filter(Boolean).join(" · "), 140)) + '</p>' : "") +
         (facts.length ? '<ul class="facts">' + facts.join("") + '</ul>' : "") +
         tamlik(k) +
         '<div class="actions">' +
+          (plus && k.spCta ? '<a class="btn sp-cta" href="' + esc(k.spCta.url) + '"' + (/^tel:/.test(k.spCta.url) ? "" : ' target="_blank" rel="noopener sponsored"') + '>' + esc(k.spCta.metin) + '</a>' : "") +
           (tel ? '<a class="btn" href="' + tel + '">' + ICON.phone + '<span class="long">' + esc(k.telefon.split(/[;,]/)[0].trim()) + '</span><span class="short">Ara</span></a>' : "") +
           (k.lat != null ? '<button type="button" class="btn" data-pin="' + esc(k.slug) + '">' + ICON.pin + '<span class="long">Haritada göster</span><span class="short">Harita</span></button>' : "") +
           '<a class="btn primary" href="' + href(k) + '" aria-label="Detay: ' + esc(k.ad) + '">Detay' + ICON.arrow + '</a>' +
@@ -373,7 +381,7 @@
     return true;
   }
   function popItem(k) {
-    return '<div class="pop-item cat-' + k.c + '"><span class="tag">' + esc(TIP[k.tip].ad) + '</span><h4>' + esc(k.ad) + '</h4>' +
+    return '<div class="pop-item cat-' + k.c + '"><span class="tag">' + esc(TIP[k.tip].ad) + '</span>' + (k.sp ? ' <span class="sp-badge">Sponsorlu</span>' : "") + '<h4>' + esc(k.ad) + '</h4>' +
       (k.adres ? '<p>' + esc(clip(k.adres, 90)) + '</p>' : "") +
       '<div class="pop-actions"><a class="btn primary" href="' + href(k) + '">Detay</a>' +
       (C.telHref(k.telefon) ? '<a class="btn" href="' + C.telHref(k.telefon) + '">Ara</a>' : "") + '</div></div>';
@@ -404,7 +412,8 @@
       showCoverageOnHover: false, maxClusterRadius: 45,
       iconCreateFunction: function (c) {
         var n = c.getAllChildMarkers().reduce(function (s, m) { return s + (m.options.count || 1); }, 0);
-        return L.divIcon({ html: '<div class="cluster" aria-label="' + n + ' kayıt">' + n + '</div>', className: "", iconSize: [40, 40] });
+        var sp = c.getAllChildMarkers().some(function (m) { return m.options.sp; });
+        return L.divIcon({ html: '<div class="cluster' + (sp ? ' cluster--sp' : '') + '" aria-label="' + n + ' kayıt">' + n + '</div>', className: "", iconSize: [40, 40] });
       }
     });
     var groups = {}, order = [], noPin = 0, yaklasik = 0;
@@ -421,13 +430,14 @@
       var tl = {};
       ks.forEach(function (k) { tl[k.c] = (tl[k.c] || 0) + 1; });
       var top = Object.keys(tl).sort(function (a, b) { return tl[b] - tl[a] || a - b; })[0];
+      var altin = ks.some(function (k) { return k.sp >= 2; });
       var icon = L.divIcon({
         className: "", iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24],
-        html: '<div class="pin cat-' + top + (approx ? " approx" : "") + '"><span>' + (ks.length > 1 ? ks.length : "") + '</span></div>'
+        html: '<div class="pin cat-' + top + (approx ? " approx" : "") + (altin ? " pin--sp" : "") + '"><span>' + (ks.length > 1 ? ks.length : "") + '</span></div>'
       });
       var merkez = { mahalle: "mahalle", ilce: "ilçe", il: "il" }[k0.hassasiyet] || "il";
       var yer = approx ? (k0.hassasiyet !== "il" && k0.ilce ? k0.ilce + ", " + k0.il : k0.il) : (ks.length > 1 ? (k0.adres || k0.il) : k0.ad);
-      var mk = L.marker([k0.lat, k0.lng], { icon: icon, count: ks.length, title: yer + (ks.length > 1 ? ", " + ks.length + " kayıt" : ""), keyboard: true });
+      var mk = L.marker([k0.lat, k0.lng], { icon: icon, count: ks.length, zIndexOffset: altin ? 1000 : 0, sp: altin, title: yer + (ks.length > 1 ? ", " + ks.length + " kayıt" : ""), keyboard: true });
       var pop = '<p class="pop-venue">' + esc(yer) + '</p>' +
         (approx ? '<p class="pop-approx">Yaklaşık konum: tam adres haritada bulunamadı, pin ' + merkez + ' merkezini gösterir.</p>' : "") +
         ks.slice(0, 8).map(popItem).join("") +
