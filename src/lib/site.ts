@@ -1,4 +1,4 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://masatenisi-turkiye.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.masatenisirehberi.xyz").replace(/\/$/, "");
 export const SITE_NAME = "Masa Tenisi Türkiye";
 export const SITE_TAGLINE = "Türkiye'de masa tenisi oynanan her yer: kulüpler, salonlar, tesisler ve koçlar, il il, ilçe ilçe.";
 export const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "Masa Tenisi Türkiye: kulüpler, salonlar, tesisler ve koçlar" };

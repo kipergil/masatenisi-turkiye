@@ -174,7 +174,7 @@ export function siteJsonLd() {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME,
-      alternateName: "masatenisi-turkiye.vercel.app",
+      alternateName: ["Masa Tenisi Rehberi", "masatenisirehberi.xyz"],
       url: SITE_URL,
       inLanguage: "tr",
       potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/?q={search_term_string}`, "query-input": "required name=search_term_string" },
