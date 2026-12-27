@@ -33,6 +33,4 @@ export const ARACLAR: Arac[] = [
     aciklama: "Lastik, tahta, hazır raket, masa, top ve robotları arayın, süzün ve karşılaştırın; fotoğraflar, inceleme videoları ve satın alınacak yerlerle." },
   { slug: "turnuva", ad: "Tournament desk", url: "https://tt-batts-tournament.vercel.app/", etiket: "Turnuvalar",
     aciklama: "Masa tenisi turnuvası yönetimi: kayıtlar, kuralar, skorlar, eleme tabloları ve çıktılar, ilk kayıttan ödüllere adım adım." },
-  { slug: "rally-track", ad: "RallyTrack", url: "https://table-tennis-rally-track.vercel.app/", etiket: "Analiz",
-    aciklama: "Tek telefon kamerasıyla ralli analizi: vuruşlar, top hızı, düşme noktaları ve skor telefonda hesaplanır, hiçbir şey yüklenmez." },
 ];
