@@ -17,7 +17,13 @@ export const metadata: Metadata = {
   description:
     "Türkiye'de masa tenisi oynanan yerler: kulüpler, özel salonlar, belediye ve gençlik merkezi tesisleri, kafeler ve özel ders veren koçlar. 81 il, ilçe ilçe; liste ve harita.",
   applicationName: SITE_NAME,
-  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   openGraph: { ...OG, images: [OG_IMAGE] },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
