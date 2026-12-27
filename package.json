@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "directus:apply-schema": "tsx scripts/directus/apply-schema.ts",
-    "directus:import": "tsx scripts/directus/import-data.ts"
+    "directus:import": "tsx scripts/directus/import-data.ts",
+    "directus:apply-crm": "tsx scripts/directus/apply-crm.ts"
   },
   "dependencies": {
     "@directus/sdk": "^23.0.0",
