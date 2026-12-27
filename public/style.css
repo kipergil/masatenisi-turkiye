@@ -644,3 +644,28 @@ a.opt[aria-current="page"] { font-weight: 700; }
 .ucret-ozet div { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; }
 .ucret-ozet dt { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .ucret-ozet dd { margin: 4px 0 0; font-weight: 700; }
+
+/* ---------- /araclar: diğer masa tenisi araçları ---------- */
+.arac-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 4px; }
+.arac-nav a { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); font-weight: 600; text-decoration: none; }
+.arac-nav a:hover { border-color: var(--ink); }
+.arac-nav .count { color: var(--muted); font-weight: 500; }
+.arac-grup { scroll-margin-top: 20px; }
+.arac-grup h2 { margin: 28px 0 12px; }
+.araclar { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.arac { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; min-width: 0; }
+.arac-shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.arac-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .3s ease; }
+.arac:hover .arac-shot img { transform: scale(1.03); }
+.arac-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; }
+.arac-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; font-size: .84rem; color: var(--muted); }
+.arac-meta .tag { margin: 0; }
+.arac h3 { margin: 2px 0 0; font-size: 1.2rem; }
+.arac h3 a { color: var(--ink); }
+.arac h3 svg { width: 14px; height: 14px; margin-left: 6px; vertical-align: -1px; color: var(--muted); }
+.arac-kisa { margin: 0; font-weight: 600; }
+.arac-desc { margin: 0; font-size: .94rem; color: var(--muted); line-height: 1.55; }
+.arac .tag-list { margin-top: 4px; }
+.arac-go { margin: auto 0 0; padding-top: 8px; }
+.arac-host { overflow-wrap: anywhere; font-weight: 600; }
+.arac-meta span + span::before { content: "· "; }

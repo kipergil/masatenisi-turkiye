@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...PLATFORMLAR.map((p) => ({ url: abs(`/kanallar/${p.slug}`), lastModified: updated, changeFrequency: "weekly" as const, priority: 0.6 })),
     { url: abs("/rehber"), changeFrequency: "monthly", priority: 0.6 },
     { url: abs("/hakkinda"), changeFrequency: "monthly", priority: 0.3 },
+    { url: abs("/araclar"), changeFrequency: "monthly", priority: 0.4 },
   ];
   out[0]!.lastModified = enYeni(all);
   for (const t of TIPLER) out.push({ url: abs(tipHref(t)), lastModified: enYeni(all.filter((k) => k.tip === t.key)), changeFrequency: "weekly", priority: 0.8 });
