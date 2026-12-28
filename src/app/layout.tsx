@@ -41,6 +41,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Harita CSS'i ve betikleri yalnızca harita açılınca yüklenir (public/js/common.js: loadLeaflet). */}
         {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link rel="stylesheet" href="/style.css" />
+        {/* Umami (kendi sunucumuz): çerezsiz sayfa görüntüleme sayımı. Arama metni ve süzgeçler (sorgu) gönderilmez. */}
+        <script
+          async
+          src="https://umami-kips-u25134.vm.elestio.app/script.js"
+          data-website-id="1bfa512d-0414-4c99-81c9-67e85b630893"
+          data-domains="www.masatenisirehberi.xyz,masatenisirehberi.xyz"
+          data-exclude-hash="true"
+          data-exclude-search="true"
+        />
         <ReklamBasi />
       </head>
       <body suppressHydrationWarning>
