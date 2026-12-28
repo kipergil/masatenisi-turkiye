@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { OG, OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 import { CerezBandi, ReklamBasi } from "@/components/reklam";
 
@@ -55,7 +54,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body suppressHydrationWarning>
         {children}
         <CerezBandi />
-        <Analytics />
       </body>
     </html>
   );
