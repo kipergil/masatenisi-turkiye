@@ -8,12 +8,6 @@ const id = (v: string | undefined) => (v ?? "").trim();
 export const ADSENSE_CLIENT = /^ca-pub-\d{10,20}$/.test(id(process.env.NEXT_PUBLIC_ADSENSE_CLIENT)) ? id(process.env.NEXT_PUBLIC_ADSENSE_CLIENT) : "";
 export const REKLAM_ACIK = Boolean(ADSENSE_CLIENT);
 
-/** Google Tag Manager kapsayıcısı. NEXT_PUBLIC_GTM_ID ile değiştirilebilir; "kapali" yazılırsa yüklenmez. */
-const gtm = id(process.env.NEXT_PUBLIC_GTM_ID) || "GTM-WD7TTHXM";
-export const GTM_ID = /^GTM-[A-Z0-9]{4,12}$/.test(gtm) ? gtm : "";
-/** Çerez bandı ve Consent Mode: reklam ya da Google etiketi açıksa gerekir. */
-export const IZIN_GEREKLI = REKLAM_ACIK || Boolean(GTM_ID);
-
 const genel = id(process.env.NEXT_PUBLIC_ADSENSE_SLOT);
 /** Yerleşime göre reklam birimi kimliği; ayrı birim yoksa genel birim kullanılır. */
 export const ADSENSE_SLOT = {
