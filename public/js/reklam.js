@@ -1,4 +1,4 @@
-/* Çerez tercihi ve reklam alanlarının doldurulması. Yalnızca reklam açıkken yüklenir (src/components/reklam.tsx). */
+/* Çerez tercihi ve reklam alanlarının doldurulması. Reklam ya da Google etiketi açıkken yüklenir (src/components/reklam.tsx). */
 (function () {
   "use strict";
   var KEY = "ttt-cerez";
@@ -7,7 +7,7 @@
   function yaz(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
   function uygula(v) {
     var g = v === "evet" ? "granted" : "denied";
-    if (window.gtag) window.gtag("consent", "update", { ad_storage: g, ad_user_data: g, ad_personalization: g });
+    if (window.gtag) window.gtag("consent", "update", { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g });
   }
   function goster() { if (bant) { bant.hidden = false; var b = bant.querySelector("[data-cerez-sec='evet']"); if (b) b.focus({ preventScroll: true }); } }
   function gizle() { if (bant) bant.hidden = true; }
