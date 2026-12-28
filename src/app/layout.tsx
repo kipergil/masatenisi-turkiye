@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { OG, OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
-import { CerezBandi, GtmNoscript, ReklamBasi } from "@/components/reklam";
+import { CerezBandi, ReklamBasi } from "@/components/reklam";
 
 // Yazı tipi siteden sunulur: Google Fonts CSS'i ilk boyamayı bekletmez.
 const font = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], axes: ["opsz"], display: "swap", variable: "--font-bricolage" });
@@ -44,7 +44,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ReklamBasi />
       </head>
       <body suppressHydrationWarning>
-        <GtmNoscript />
         {children}
         <CerezBandi />
         <Analytics />
