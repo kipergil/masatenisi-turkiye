@@ -32,7 +32,7 @@ export default function Gizlilik() {
           </ul>
 
           <h2>Hangi veriler işlenir?</h2>
-          <p><strong>Ziyaret istatistikleri.</strong> Hangi sayfaların ne kadar ziyaret edildiğini görmek için Vercel Web Analytics ve kendi sunucumuzda çalışan Umami kullanılır. Bu araçlar çerez kullanmaz, IP adresinizi saklamaz ve sizi siteler arasında izlemez.</p>
+          <p><strong>Ziyaret istatistikleri.</strong> Hangi sayfaların ne kadar ziyaret edildiğini görmek için kendi sunucumuzda çalışan Umami kullanılır. Bu araç çerez kullanmaz, IP adresinizi saklamaz ve sizi siteler arasında izlemez.</p>
           <p><strong>Sunucu kayıtları.</strong> Site Vercel üzerinde barındırılır. Her web sunucusu gibi Vercel de güvenlik ve hata ayıklama için istek kayıtlarını (IP adresi, tarayıcı, istenen sayfa) kısa süre tutar.</p>
           <p><strong>Konumunuz.</strong> &quot;Bana en yakın&quot; sıralamasını seçerseniz tarayıcınız konum izni ister. Konum yalnızca tarayıcınızda mesafe hesaplamak için kullanılır; sunucuya gönderilmez ve saklanmaz.</p>
           <p><strong>Tarayıcıda saklananlar.</strong> Çerez tercihiniz, bir sonraki ziyarette yeniden sorulmaması için tarayıcınızın yerel deposunda tutulur.</p>
