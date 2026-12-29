@@ -44,6 +44,8 @@ export interface Kayit {
   sponsorMetni: string;
   /** Etkin sponsorluğun paketi ve içeriği; sponsor değilse null */
   sp: SponsorBilgi | null;
+  /** Onaylı bir sahibi var; bilgileri sahibi güncelliyor */
+  sahipDogrulandi: boolean;
   updated: string | null;
 }
 
@@ -80,7 +82,7 @@ export function safeUrl(u: unknown): string {
   }
 }
 
-function skor(r: Omit<Kayit, "skor" | "sponsor" | "sponsorMetni" | "sp">): number {
+function skor(r: Omit<Kayit, "skor" | "sponsor" | "sponsorMetni" | "sp" | "sahipDogrulandi">): number {
   let s = 0;
   if (r.telefon) s += 3;
   if (r.adres) s += 3;
@@ -144,7 +146,7 @@ function toKayit(r: any): Kayit {
         cta: ctaUrl ? { metin: s(r.sponsor_cta_metni).slice(0, 30) || "İletişime geç", url: ctaUrl } : null,
       }
     : null;
-  return { ...base, skor: skor(base), sponsor: aktif, sponsorMetni: sp?.metin ?? "", sp };
+  return { ...base, skor: skor(base), sponsor: aktif, sponsorMetni: sp?.metin ?? "", sp, sahipDogrulandi: r.sahip_dogrulandi === true };
 }
 
 const tr = new Intl.Collator("tr");
@@ -175,6 +177,11 @@ function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   memo.set(key, { at: Date.now(), value });
   value.catch(() => memo.delete(key));
   return value;
+}
+
+/** Bir kayıt değiştiğinde (sahip düzenlemesi onaylanınca) bu süreçteki bellek kopyasını bırakır. */
+export function kayitBelleginiBosalt() {
+  memo.delete("kayitlar");
 }
 
 /** Yayındaki bütün kayıtlar (önerilen sırada). Sayfalar bunu süzer; Directus'a tek okuma gider. */
