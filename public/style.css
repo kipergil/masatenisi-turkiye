@@ -782,3 +782,78 @@ a.opt[aria-current="page"] { font-weight: 700; }
 .brand-txt { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-slogan { font-size: .72rem; font-weight: 500; opacity: .75; letter-spacing: .01em; }
 @media (max-width: 420px) { .brand-slogan { display: none; } }
+
+/* ---------- Üyelik: giriş, sahiplenme, hesabım, yönetim ---------- */
+.uye-giris, .uye-btn { margin-left: 8px; flex: none; display: inline-flex; align-items: center; }
+.uye-giris { color: #fff; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); font-size: .92rem; }
+.uye-giris:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+.uye-yer { width: 32px; height: 32px; margin-left: 8px; flex: none; }
+@media (max-width: 720px) { .uye-giris, .uye-btn, .uye-yer { margin-left: auto; order: 2; } }
+
+.uyelik { max-width: 760px; padding-top: 8px; padding-bottom: 48px; }
+.uyelik--genis { max-width: 1040px; }
+.uyelik h1 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.15; margin: 10px 0 12px; }
+.uyelik h2 { font-size: 1.25rem; margin: 32px 0 12px; display: flex; align-items: center; gap: 8px; }
+.uyelik-lede { color: var(--muted); font-size: 1.05rem; max-width: 62ch; }
+.uyelik .sayi { font-size: .85rem; font-weight: 700; background: color-mix(in srgb, var(--ball) 22%, var(--card)); border-radius: 999px; padding: 1px 9px; }
+.clerk-kutu { display: flex; justify-content: center; margin: 24px 0; }
+.uyelik-kayit { display: grid; gap: 2px; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; margin: 16px 0 20px; }
+.uyelik-kayit span { color: var(--muted); font-size: .93rem; overflow-wrap: anywhere; }
+
+.uf { display: grid; gap: 16px; margin: 8px 0 20px; }
+.uf-alan { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.uf-alan > span, .uf-alan legend { font-weight: 700; }
+.uf-alan em { font-weight: 500; color: var(--muted); font-style: normal; }
+.uf-alan small { color: var(--muted); font-size: .88rem; }
+.uf input[type="text"], .uf input:not([type]), .uf input[type="email"], .uf input[type="tel"], .uf input[type="url"], .uf textarea, .uyelik-karar textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--rule); border-radius: 8px; padding: 10px 12px; box-sizing: border-box;
+}
+.uf textarea, .uyelik-karar textarea { resize: vertical; min-height: 64px; }
+.uf input:focus, .uf textarea:focus, .uyelik-karar textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: transparent; }
+.uf-iki { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.uf-secim { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; cursor: pointer; padding: 6px 0; }
+.uf-secim input { margin-top: 4px; accent-color: var(--primary); width: 18px; height: 18px; flex: none; }
+.uf-onay { color: var(--muted); }
+.uf-bekleyen input, .uf-bekleyen textarea { border-color: var(--ball); }
+.uf-hata, .uf-tamam, .uf-bilgi { border-radius: 8px; padding: 10px 14px; margin: 0; }
+.uf-hata { background: color-mix(in srgb, #c0182f 12%, var(--card)); border: 1px solid color-mix(in srgb, #c0182f 40%, var(--rule)); }
+.uf-tamam { background: color-mix(in srgb, #16794d 12%, var(--card)); border: 1px solid color-mix(in srgb, #16794d 40%, var(--rule)); }
+.uf-bilgi { background: color-mix(in srgb, var(--ball) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--ball) 40%, var(--rule)); }
+.uf-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.uf-dugmeler form { margin: 0; }
+.uf .btn, .uf-dugmeler .btn { margin-left: 0; }
+.linkish-btn { border-color: transparent; background: transparent; color: var(--muted); }
+
+.uyelik-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.uyelik-kart { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.uyelik-kart--soluk { opacity: .8; }
+.uyelik-kart--dar { gap: 4px; }
+.uyelik-kart-bas { display: flex; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; align-items: baseline; }
+.uyelik-kart-bas a { overflow-wrap: anywhere; }
+.uyelik-kart p { margin: 0; }
+.uyelik-bos { background: var(--card); border: 1px dashed var(--rule); border-radius: var(--radius); padding: 16px 18px; }
+.uyelik-bos p { margin: 0 0 10px; }
+.durum { font-size: .82rem; font-weight: 700; border-radius: 999px; padding: 2px 10px; white-space: nowrap; background: color-mix(in srgb, var(--muted) 14%, var(--card)); }
+.durum--bekliyor { background: color-mix(in srgb, var(--ball) 24%, var(--card)); }
+.durum--onaylandi { background: color-mix(in srgb, #16794d 20%, var(--card)); }
+.durum--reddedildi, .durum--kaldirildi { background: color-mix(in srgb, #c0182f 16%, var(--card)); }
+.uyelik-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.uyelik-dl dt { font-weight: 700; color: var(--muted); }
+.uyelik-dl dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.uyelik-kanit { white-space: pre-line; }
+@media (max-width: 560px) { .uyelik-dl { grid-template-columns: 1fr; } .uyelik-dl dd { margin-bottom: 6px; } }
+.uyelik-karar { display: grid; gap: 8px; margin: 4px 0 0; }
+.uyelik-gecmis { padding-left: 18px; display: grid; gap: 4px; }
+.uyelik-cikis { margin-top: 36px; }
+.tablo-sar { overflow-x: auto; }
+.fark { border-collapse: collapse; width: 100%; font-size: .93rem; }
+.fark th, .fark td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--rule); white-space: pre-line; overflow-wrap: anywhere; }
+.fark thead th { border-top: 0; color: var(--muted); }
+.fark-eski { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
+.fark-yeni { background: color-mix(in srgb, #16794d 9%, var(--card)); }
+
+.sahip-badge { font-size: .8rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; background: color-mix(in srgb, #16794d 18%, var(--card)); color: var(--ink); white-space: nowrap; }
+.side-sahip { display: grid; gap: 8px; }
+.side-sahip-h { font-weight: 800; margin: 0; }
+.side-sahip .detail-note { margin: 0; }
+.side-sahip .btn { justify-self: start; margin-left: 0; }

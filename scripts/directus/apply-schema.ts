@@ -184,6 +184,7 @@ const COLLECTIONS: CollectionDef[] = [
         width: "half",
       }),
       field("notlar", "text", { note: "Sitede 'Notlar' başlığı altında gösterilir" }),
+      field("sahip_dogrulandi", "boolean", { note: "Onaylı bir sahibi var (pnpm directus:apply-uyelik); site talep onayında ve bırakılınca yazar" }),
       field("kaynak_url", "text", { note: "Bilginin alındığı sayfa" }),
       field("kaynak_turu", "string", { width: "half" }),
       field("sponsorlu", "boolean", { default: false, note: "Ücretli öne çıkarma: listelerde en üstte, 'Sponsorlu' etiketiyle", width: "half" }),

@@ -1,3 +1,4 @@
+import { UyeMenusu } from "@/components/uyelik/uye-menusu";
 import { ILETISIM_EPOSTA, REKLAM_ACIK } from "@/lib/reklam";
 import { safeJson, SITE_NAME, SITE_SLOGAN } from "@/lib/site";
 import { TIPLER } from "@/lib/tipler";
@@ -46,6 +47,7 @@ export function SiteNav({ active, interactive }: { active: NavKey; interactive?:
             </li>
           ))}
         </ul>
+        <UyeMenusu />
       </div>
     </nav>
   );

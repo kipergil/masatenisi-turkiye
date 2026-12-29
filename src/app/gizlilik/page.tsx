@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: { ...OG, url: "/gizlilik", title: "Gizlilik politikası ve çerezler", images: [OG_IMAGE] },
 };
 
-const GUNCELLEME = "28 Aralık 2026";
+const GUNCELLEME = "29 Aralık 2026";
 
 export default function Gizlilik() {
   return (
@@ -35,6 +35,7 @@ export default function Gizlilik() {
           <p><strong>Ziyaret istatistikleri.</strong> Hangi sayfaların ne kadar ziyaret edildiğini görmek için kendi sunucumuzda çalışan Umami kullanılır. Bu araç çerez kullanmaz, IP adresinizi saklamaz ve sizi siteler arasında izlemez.</p>
           <p><strong>Sunucu kayıtları.</strong> Site Vercel üzerinde barındırılır. Her web sunucusu gibi Vercel de güvenlik ve hata ayıklama için istek kayıtlarını (IP adresi, tarayıcı, istenen sayfa) kısa süre tutar.</p>
           <p><strong>Konumunuz.</strong> &quot;Bana en yakın&quot; sıralamasını seçerseniz tarayıcınız konum izni ister. Konum yalnızca tarayıcınızda mesafe hesaplamak için kullanılır; sunucuya gönderilmez ve saklanmaz.</p>
+          <p><strong>Üyelik ve kayıt sahiplenme.</strong> Kaydını sahiplenmek isteyen işletme sahipleri ve antrenörler e-posta adresiyle üye olur. Giriş ve hesap yönetimini Clerk (clerk.com) sağlar; şifre tutulmaz, girişte e-postanıza tek kullanımlık bir kod gelir ve oturumunuz için gerekli bir çerez kullanılır. Hesabınızın e-posta adresini, adınızı ve sahiplik başvurunuzda yazdıklarınızı (iletişim bilgileriniz, kaydın size ait olduğunu gösteren açıklamanız) başvurunuzu incelemek ve sonucunu size bildirmek için saklarız. Bu bilgiler yayımlanmaz; yalnızca site yönetimi görür. Onaylanan sahiplerin önerdiği değişiklikler incelendikten sonra kaydın sayfasında yayımlanır. Hesabınızın silinmesini istediğinizde aşağıdaki iletişim yolundan yazmanız yeterli.</p>
           <p><strong>Tarayıcıda saklananlar.</strong> Çerez tercihiniz, bir sonraki ziyarette yeniden sorulmaması için tarayıcınızın yerel deposunda tutulur.</p>
 
           <h2>Reklamlar ve çerezler</h2>

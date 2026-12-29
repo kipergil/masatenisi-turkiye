@@ -1,5 +1,6 @@
 import { ReklamAlani } from "@/components/reklam";
 import { SponsorKart, SponsorProfil } from "@/components/sponsor";
+import { sahiplenilebilir, sahiplenYolu } from "@/lib/uyelik/sabitler";
 import { gunlukSira, sponsorUrl } from "@/lib/sponsor";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -126,6 +127,7 @@ export default async function KayitPage({ params }: Props) {
                 </a>
                 <span className="tag">{t.ad}</span>
                 {k.sponsor ? <span className="sp-badge" title="Ücretli öne çıkarma">Sponsorlu</span> : null}
+                {k.sahipDogrulandi ? <span className="sahip-badge" title="Bu kaydın sahibi doğrulandı; bilgileri kendisi güncelliyor">✓ Sahibi yönetiyor</span> : null}
               </div>
               <h1 className="detail-title">{k.ad}</h1>
               {k.sponsor && k.sponsorMetni ? <p className="sp-text">{k.sponsorMetni}</p> : null}
@@ -242,6 +244,22 @@ export default async function KayitPage({ params }: Props) {
                   <section className="side-box side-sp" aria-label="Bölgede öne çıkan">
                     <p className="side-sp-h">{k.il} bölgesinde öne çıkan</p>
                     {oneCikan.map((x) => <SponsorKart key={x.slug} k={x} yer="rakip-detay" kompakt />)}
+                  </section>
+                ) : null}
+                {sahiplenilebilir(k.tip) ? (
+                  <section className="side-box side-sahip" aria-labelledby="sahip-h">
+                    {k.sahipDogrulandi ? (
+                      <>
+                        <p className="side-sahip-h" id="sahip-h">Sahibi tarafından yönetiliyor</p>
+                        <p className="detail-note">Bu kaydın bilgilerini işletmenin doğrulanmış sahibi güncelliyor. Sahibiyseniz <a href="/hesabim">hesabınızdan</a> düzenleyebilirsiniz.</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="side-sahip-h" id="sahip-h">Bu kayıt sizin mi?</p>
+                        <p className="detail-note">Sahiplenin; adres, saat, ücret ve hizmet bilgilerini kendiniz güncel tutun. Ücretsiz.</p>
+                        <a className="btn" href={sahiplenYolu(k.slug)} rel="nofollow">Kaydı sahiplen</a>
+                      </>
+                    )}
                   </section>
                 ) : null}
                 {k.kaynakUrl || k.updated ? (
