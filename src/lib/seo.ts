@@ -46,6 +46,11 @@ export const etiketAdlari = (k: Pick<Kayit, "etiketler">) => k.etiketler.map((e)
 export const TITLE_MAX = 60;
 const MARKA_EK = ` · ${SITE_NAME}`.length;
 /** Marka eki sığıyorsa başlık şablonla, sığmıyorsa markasız ve en çok 60 karakter olarak döner. */
+/** Sığan ilk başlık (marka eki dahil ya da hariç); hiçbiri sığmazsa sonuncusu kısaltılır. */
+export function ilkSigan(adaylar: string[]): string | { absolute: string } {
+  for (const t of adaylar) if (t.length <= TITLE_MAX) return seoTitle(t);
+  return seoTitle(adaylar[adaylar.length - 1]!);
+}
 export function seoTitle(t: string): string | { absolute: string } {
   const x = t.replace(/\s+/g, " ").trim();
   return x.length + MARKA_EK <= TITLE_MAX ? x : { absolute: clip(x, TITLE_MAX) };

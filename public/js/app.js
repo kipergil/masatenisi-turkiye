@@ -32,6 +32,15 @@
   // Kurs sayfaları (/masa-tenisi-kursu): yalnızca kurs ya da ders verenler. src/lib/kurs.ts ile aynı kural.
   var KAPSAM = root.dataset.kapsam || "";
   var KURS_PATH = "/masa-tenisi-kursu";
+  // İl içi bölgeler (İstanbul yakaları): src/lib/bolge.ts ile aynı liste.
+  var YAKALAR = {
+    "anadolu-yakasi": { ad: "Anadolu Yakası", ilceler: "adalar atasehir beykoz cekmekoy kadikoy kartal maltepe pendik sancaktepe sultanbeyli sile tuzla umraniye uskudar".split(" ") },
+    "avrupa-yakasi": { ad: "Avrupa Yakası", ilceler: "arnavutkoy avcilar bagcilar bahcelievler bakirkoy basaksehir bayrampasa besiktas beylikduzu beyoglu buyukcekmece catalca esenler esenyurt eyupsultan fatih gaziosmanpasa gungoren kagithane kucukcekmece sariyer silivri sultangazi sisli zeytinburnu".split(" ") }
+  };
+  function ilceUyar(il, ilce, k) {
+    var y = il === "istanbul" && YAKALAR[ilce];
+    return y ? y.ilceler.indexOf(k.ilceSlug) >= 0 : k.ilceSlug === ilce;
+  }
   function kursVerir(k) { return k.tip === "koc" || k.etiketler.indexOf("kurs") >= 0 || k.etiketler.indexOf("ozel-ders") >= 0; }
 
   (function readURL() {
@@ -49,7 +58,7 @@
   })();
 
   function basePath() {
-    if (KAPSAM) return KURS_PATH + (state.il ? "/" + state.il : "");
+    if (KAPSAM) return KURS_PATH + (state.il ? "/" + state.il + (state.ilce && !state.tip ? "/" + state.ilce : "") : "");
     var t = state.tip ? TIP[state.tip].slug : "";
     if (t && state.il) return "/" + t + "/" + state.il;
     if (t) return "/" + t;
@@ -63,7 +72,7 @@
     if (state.q) p.set("q", state.q);
     if (state.bolge && !state.il) p.set("bolge", state.bolge);
     if (KAPSAM && state.tip) p.set("tur", state.tip);
-    if (state.ilce && (state.tip || KAPSAM)) p.set("ilce", state.ilce);
+    if (state.ilce && state.tip) p.set("ilce", state.ilce);
     if (state.etiket.length) p.set("etiket", state.etiket.join(","));
     if (state.tel) p.set("tel", "1");
     if (state.adres) p.set("adres", "1");
@@ -96,7 +105,7 @@
       if (KAPSAM && !kursVerir(k)) return false;
       if (tip && k.tip !== tip) return false;
       if (il && k.ilSlug !== il) return false;
-      if (il && ilce && k.ilceSlug !== ilce) return false;
+      if (il && ilce && !ilceUyar(il, ilce, k)) return false;
       if (!il && bolge && k.bolge !== bolge) return false;
       if (state.tel && !k.telefon) return false;
       if (state.adres && !k.adres) return false;
@@ -127,7 +136,7 @@
     return Object.keys(c).map(function (x) { return c[x]; });
   }
   function ilAd(slug) { for (var i = 0; i < ALL.length; i++) if (ALL[i].ilSlug === slug) return ALL[i].il; return slug; }
-  function ilceAd(il, slug) { for (var i = 0; i < ALL.length; i++) if (ALL[i].ilSlug === il && ALL[i].ilceSlug === slug) return ALL[i].ilce; return slug; }
+  function ilceAd(il, slug) { if (il === "istanbul" && YAKALAR[slug]) return YAKALAR[slug].ad; for (var i = 0; i < ALL.length; i++) if (ALL[i].ilSlug === il && ALL[i].ilceSlug === slug) return ALL[i].ilce; return slug; }
   /** "Masa tenisi kulüpleri" -> "masa tenisi kulüpleri"; "TMTF il temsilcilikleri" olduğu gibi kalır. */
   function kucukBas(s) { return /^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLocaleLowerCase("tr") + s.slice(1) : s; }
   function plural(n, w) { return n + " " + w; }

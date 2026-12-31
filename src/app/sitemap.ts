@@ -4,8 +4,10 @@ import { getIller, getKayitlar, getPages, getSettings } from "@/lib/data";
 import { ilHref, ilceHref, kayitHref, tipHref, tipIlHref } from "@/lib/seo";
 import { abs } from "@/lib/site";
 import { PLATFORMLAR } from "@/lib/kanal";
-import { KURS_PATH, kursHref, kursVerir } from "@/lib/kurs";
-import { UCRET_PATH } from "@/lib/ucret";
+import { KURS_ILCE_SINIR, KURS_PATH, kursHref, kursVerir } from "@/lib/kurs";
+import { BOLGELER, bolgeninKayitlari } from "@/lib/bolge";
+import { COCUK_PATH, UCRETSIZ_PATH, cocukMu, ucretsizMi } from "@/lib/konu";
+import { UCRET_IL_SINIR, UCRET_PATH, ucretHref } from "@/lib/ucret";
 import { TIPLER, TIP_BY_KEY } from "@/lib/tipler";
 
 export const revalidate = 900; // saniye
@@ -42,6 +44,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const l = kurslar.filter((k) => k.ilSlug === il);
     if (l.length >= 3) out.push({ url: abs(kursHref(il)), lastModified: enYeni(l), changeFrequency: "weekly", priority: 0.7 });
   }
+  // İlçe ve yaka kurs sayfaları, il ücret sayfaları ve konu sayfaları: eşiği geçenler.
+  const kursIlce = new Map<string, typeof all>();
+  for (const k of kurslar) if (k.ilceSlug) kursIlce.set(kursHref(k.ilSlug, k.ilceSlug), [...(kursIlce.get(kursHref(k.ilSlug, k.ilceSlug)) ?? []), k]);
+  for (const b of BOLGELER) {
+    kursIlce.set(kursHref(b.il, b.slug), bolgeninKayitlari(b, kurslar));
+    const l = bolgeninKayitlari(b, all);
+    if (l.length >= 3) out.push({ url: abs(ilceHref(b.il, b.slug)), lastModified: enYeni(l), changeFrequency: "weekly", priority: 0.7 });
+  }
+  for (const [path, l] of kursIlce) if (l.length >= KURS_ILCE_SINIR) out.push({ url: abs(path), lastModified: enYeni(l), changeFrequency: "weekly", priority: 0.6 });
+  const ucretIl = new Map<string, typeof all>();
+  for (const k of all) if (k.ucret) ucretIl.set(k.ilSlug, [...(ucretIl.get(k.ilSlug) ?? []), k]);
+  for (const [il, l] of ucretIl) if (l.length >= UCRET_IL_SINIR) out.push({ url: abs(ucretHref(il)), lastModified: enYeni(l), changeFrequency: "monthly", priority: 0.6 });
+  out.push({ url: abs(UCRETSIZ_PATH), lastModified: enYeni(all.filter(ucretsizMi)), changeFrequency: "weekly", priority: 0.7 });
+  out.push({ url: abs(COCUK_PATH), lastModified: enYeni(all.filter(cocukMu)), changeFrequency: "weekly", priority: 0.7 });
   // 3'ten az kaydı olan tür + il ve ilçe sayfaları dizine kapalı (noindex); site haritasına da girmez.
   const sayi = new Map<string, number>();
   for (const k of all) {

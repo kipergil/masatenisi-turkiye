@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
 import { getIller, getKayitlar, ilceSayim, tipSayim } from "@/lib/data";
-import { KURS_PATH, kursGiris, kursHref, kursSss, kursVerir } from "@/lib/kurs";
+import { KURS_ILCE_SINIR, KURS_PATH, kursGiris, kursHref, kursSss, kursVerir } from "@/lib/kurs";
+import { BOLGELER, bolgeninKayitlari } from "@/lib/bolge";
 import { breadcrumbJsonLd, de, faqJsonLd, ilHref, ilceHref, listJsonLd, metaDesc, seoTitle, tipIlHref } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
 import { tipIndex } from "@/lib/tipler";
@@ -84,7 +85,10 @@ export default async function KursIlPage({ params }: Props) {
       {ilceler.length ? (
         <>
           <h2>İlçelere göre</h2>
-          <LinkGrid items={ilceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
+          <LinkGrid items={[
+            ...BOLGELER.filter((b) => b.il === il.slug).map((b) => ({ href: kursHref(il.slug, b.slug), ad: `${il.ad} ${b.ad} masa tenisi kursu`, n: bolgeninKayitlari(b, list).length })),
+            ...ilceler.map((x) => ({ href: x.n >= KURS_ILCE_SINIR ? kursHref(il.slug, x.slug) : ilceHref(il.slug, x.slug), ad: x.n >= KURS_ILCE_SINIR ? `${x.ad} masa tenisi kursu` : x.ad, n: x.n })),
+          ]} />
         </>
       ) : null}
       <Sss items={sss} baslik={`${il.ad} masa tenisi kursu: sık sorulan sorular`} />

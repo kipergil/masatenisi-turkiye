@@ -13,7 +13,7 @@ import { PLATFORM_BY_KEY } from "@/lib/kanal";
 import { kursHref, kursVerir } from "@/lib/kurs";
 import { noktaliBol } from "@/lib/ucret";
 import { kayitParagraflari, kayitSss } from "@/lib/metin";
-import {
+import { ilkSigan,
   breadcrumbJsonLd, de, faqJsonLd, seoTitle, hizmetListesi, hostOf, ilHref, ilceHref, kayitDescription, kayitHref, kayitJsonLd, mapsLink, mesafe,
   telHref, tipHref, tipIlHref, tipOf, yerText,
 } from "@/lib/seo";
@@ -40,7 +40,7 @@ async function load(p: Props["params"]): Promise<Kayit | null> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const k = await load(params);
   if (!k) return { title: "Kayıt bulunamadı", robots: { index: false } };
-  const title = seoTitle(`${k.ad} – ${yerText(k)}`);
+  const title = ilkSigan([`${k.ad} – ${yerText(k)}: adres ve telefon`, `${k.ad} – ${yerText(k)}`]);
   const description = kayitDescription(k);
   return {
     title,
