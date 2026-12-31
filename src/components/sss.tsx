@@ -23,3 +23,23 @@ export function LinkGrid({ items, cat }: { items: { href: string; ad: string; n?
     </ul>
   );
 }
+
+/** Sayılı bağlantı çipleri (il, ilçe). */
+export function Cipler({ items }: { items: { href: string; ad: string; n?: number }[] }) {
+  return (
+    <ul className="cipler">
+      {items.map((x) => <li key={x.href}><a href={x.href}>{x.ad}{x.n ? <b>{x.n}</b> : null}</a></li>)}
+    </ul>
+  );
+}
+
+/** Üst banttaki tür çipleri; `aktif` olan vurgulanır. */
+export function TurCipleri({ items, aktif }: { items: { href: string; ad: string; n: number; c: number; key: string }[]; aktif?: string }) {
+  return (
+    <ul className="hero-turler" aria-label="Türlere göre">
+      {items.map((x) => (
+        <li key={x.key} className={`cat-${x.c}`}><a href={x.href} aria-current={aktif === x.key ? "page" : undefined}><span className="dot" aria-hidden="true" />{x.ad} <b>{x.n}</b></a></li>
+      ))}
+    </ul>
+  );
+}

@@ -22,7 +22,7 @@ export interface FeedProps {
   /** Premium sponsor vitrini: sonuçların başında, kapsam değişince gizlenir. */
   vitrin?: { list: Kayit[]; baslik: string; yer: string };
   /** Büyük kahraman alanındaki sayılar (yalnızca ana sayfa) */
-  kpis?: { num: number; label: string; href?: string }[];
+  kpis?: { num: number | string; label: string; href?: string }[];
   /** Kapsamdaki kayıtlar, önerilen sırada */
   list: Kayit[];
   /** Sunucuda en fazla kaç kayıt çizilsin (gerisi için app.js ya da tür sayfaları) */
@@ -42,6 +42,8 @@ export interface FeedProps {
   duz?: boolean;
   /** Sayfaya özel görünüm için main ve hero sınıfı (ör. "il-sayfa"). */
   sayfa?: string;
+  /** Tür sayfalarında üst bandın renk şeridi (tür sırası). */
+  heroCat?: number;
 }
 
 function Pager({ current, total, href }: NonNullable<FeedProps["pager"]>) {
@@ -71,7 +73,7 @@ export function Feed(p: FeedProps) {
       <a className="skip-link" href="#results">Sonuçlara geç</a>
       <header className="site-header">
         <SiteNav active={p.nav} interactive />
-        <div className={`hero${p.kpis ? "" : " hero--compact"}${p.sayfa ? ` ${p.sayfa}-hero` : ""}`}>
+        <div className={`hero${p.kpis ? "" : " hero--compact"}${p.sayfa ? ` ${p.sayfa}-hero` : ""}${p.heroCat != null ? ` hero--tur cat-${p.heroCat}` : ""}`}>
           <div className="wrap hero-inner">
             {p.crumbs ? <Crumbs items={p.crumbs} /> : null}
             <h1 className="hero-title">{p.h1}</h1>

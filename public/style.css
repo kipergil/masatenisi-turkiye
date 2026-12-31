@@ -1110,3 +1110,12 @@ main.il-sayfa .info[hidden] { display: none; }
   .hero-turler { gap: 6px; }
   .hero-turler a { padding: 5px 10px; font-size: .85rem; }
 }
+
+/* ---------- tür sayfaları ---------- */
+.hero--tur::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--c); z-index: 2; }
+.hero-turler a[aria-current="page"] { background: #fff; color: var(--ink); border-color: #fff; }
+.hero-turler a[aria-current="page"] b { color: var(--c); }
+.hero-turler li:not([class*="cat-"]) .dot { display: none; }
+.tur-bolge + .tur-bolge { margin-top: 16px; }
+.tur-bolge .bolge-h { margin: 0 0 8px; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.il-sec .link-grid .cat a { background: color-mix(in srgb, var(--c) 4%, var(--card)); }

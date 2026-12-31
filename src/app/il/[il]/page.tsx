@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
-import { Sss } from "@/components/sss";
+import { Cipler, Sss, TurCipleri } from "@/components/sss";
 import { getIller, getKanallar, getKayitlar, vitrinSec, ilceSayim, tipSayim } from "@/lib/data";
 import { kursHref, kursVerir } from "@/lib/kurs";
 import { PLATFORM_BY_KEY } from "@/lib/kanal";
@@ -84,13 +84,7 @@ export default async function IlPage({ params }: Props) {
         { num: list.filter((k) => k.tip === "kulup" || k.tip === "ozel_salon").length, label: "kulüp ve salon" },
         ...(list.some(ucretsizMi) ? [{ num: list.filter(ucretsizMi).length, label: "ücretsiz ya da kamu", href: UCRETSIZ_PATH }] : [{ num: ilceler.length, label: "ilçe" }]),
       ]}
-      heroExtra={
-        <ul className="hero-turler" aria-label="Türlere göre">
-          {turler.map((x) => (
-            <li key={x.tip.key} className={`cat-${tipIndex(x.tip.key)}`}><a href={tipIlHref(x.tip, il.slug)}><span className="dot" aria-hidden="true" />{x.tip.ad} <b>{x.n}</b></a></li>
-          ))}
-        </ul>
-      }
+      heroExtra={<TurCipleri items={turler.map((x) => ({ key: x.tip.key, href: tipIlHref(x.tip, il.slug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) }))} />}
       list={list}
       heading={`${de(il.ad)} masa tenisi`}
       subheading={`${list.length} kayıt`}
@@ -141,11 +135,11 @@ export default async function IlPage({ params }: Props) {
             {il.slug === "istanbul" ? (
               <>
                 <h3 className="bolge-h"><a href={ilceHref(il.slug, "avrupa-yakasi")}>Avrupa Yakası</a></h3>
-                <IlceCipleri il={il.slug} items={ilceler.filter((x) => !IST_ANADOLU.has(x.slug))} />
+                <Cipler items={ilceler.filter((x) => !IST_ANADOLU.has(x.slug)).map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
                 <h3 className="bolge-h"><a href={ilceHref(il.slug, "anadolu-yakasi")}>Anadolu Yakası</a></h3>
-                <IlceCipleri il={il.slug} items={ilceler.filter((x) => IST_ANADOLU.has(x.slug))} />
+                <Cipler items={ilceler.filter((x) => IST_ANADOLU.has(x.slug)).map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
               </>
-            ) : <IlceCipleri il={il.slug} items={ilceler} />}
+            ) : <Cipler items={ilceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />}
             {ilcesiz ? <p className="detail-note">{ilcesiz} kaydın ilçesi kaynaklarda belirtilmediği için ilçe listesinde yer almıyor.</p> : null}
           </>
         ) : <p className="detail-note">Bu ildeki kayıtların ilçesi kaynaklarda belirtilmemiş.</p>}
@@ -170,22 +164,13 @@ export default async function IlPage({ params }: Props) {
         {yakin.length ? (
           <>
             <h2>{il.ad} yakınındaki iller</h2>
-            <IlceCipleri items={yakin.map(({ i }) => ({ slug: i.slug, ad: i.ad, n: sayi.get(i.slug) ?? 0 }))} href={(x) => ilHref(x)} />
+            <Cipler items={yakin.map(({ i }) => ({ href: ilHref(i.slug), ad: i.ad, n: sayi.get(i.slug) ?? 0 }))} />
           </>
         ) : null}
         <h2 className={yakin.length ? "il-h2-ara" : undefined}>{il.bolge} Bölgesi&apos;ndeki diğer iller</h2>
-        <IlceCipleri items={iller.filter((i) => i.bolge === il.bolge && i.slug !== il.slug).map((i) => ({ slug: i.slug, ad: i.ad, n: sayi.get(i.slug) ?? 0 }))} href={(x) => ilHref(x)} />
+        <Cipler items={iller.filter((i) => i.bolge === il.bolge && i.slug !== il.slug).map((i) => ({ href: ilHref(i.slug), ad: i.ad, n: sayi.get(i.slug) ?? 0 }))} />
       </section>
     </Feed>
-  );
-}
-
-/** İlçe ya da il bağlantıları: sayılı çipler. */
-function IlceCipleri({ il, items, href }: { il?: string; items: { slug: string; ad: string; n: number }[]; href?: (slug: string) => string }) {
-  return (
-    <ul className="cipler">
-      {items.map((x) => <li key={x.slug}><a href={href ? href(x.slug) : ilceHref(il!, x.slug)}>{x.ad}{x.n ? <b>{x.n}</b> : null}</a></li>)}
-    </ul>
   );
 }
 
