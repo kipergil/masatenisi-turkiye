@@ -25,30 +25,90 @@ export const StarIcon = () => (
 );
 
 export type NavKey = "liste" | "harita" | "iller" | "kanallar" | "rehber" | "hakkinda" | null;
-const NAV: { key: Exclude<NavKey, null>; href: string; label: string }[] = [
-  { key: "liste", href: "/", label: "Keşfet" },
-  { key: "harita", href: "/harita", label: "Harita" },
-  { key: "iller", href: "/iller", label: "İller" },
-  { key: "kanallar", href: "/kanallar", label: "Kanallar" },
-  { key: "rehber", href: "/rehber", label: "Rehber" },
-  { key: "hakkinda", href: "/hakkinda", label: "Hakkında" },
-];
 
-/** Üst çubuk: marka ve ana menü. `interactive` yalnızca liste sayfalarında: Keşfet/Harita yerinde görünüm değiştirir. */
+type Baglanti = { href: string; ad: string; not?: string };
+
+/** Üst ve alt menünün ortak bağlantıları. */
+const KURS_LINKLERI: Baglanti[] = [
+  { href: "/masa-tenisi-kursu", ad: "Kurslar ve özel ders", not: "İl il kurs veren salon, kulüp ve koçlar" },
+  { href: "/masa-tenisi-ucretleri", ad: "Masa tenisi ücretleri", not: "Ders, üyelik ve masa saati fiyatları" },
+  { href: "/ucretsiz-masa-tenisi", ad: "Ücretsiz masa tenisi", not: "Belediye ve kamu tesisleri" },
+  { href: "/cocuklar-icin-masa-tenisi", ad: "Çocuklar için", not: "Altyapı ve çocuk grupları" },
+  { href: "/veteran-masa-tenisi", ad: "Veteran ve yetişkinler", not: "Yetişkin grupları ve veteran kulüpleri" },
+];
+const ILLER_LINKLERI: [string, string][] = [
+  ["istanbul", "İstanbul"], ["ankara", "Ankara"], ["izmir", "İzmir"], ["bursa", "Bursa"],
+  ["antalya", "Antalya"], ["eskisehir", "Eskişehir"], ["kocaeli", "Kocaeli"], ["konya", "Konya"],
+];
+const REHBER_LINKLERI: Baglanti[] = [
+  { href: "/rehber/masa-tenisi-kurallari", ad: "Masa tenisi kuralları" },
+  { href: "/rehber/masa-tenisi-lisansi-nasil-alinir", ad: "Lisans nasıl alınır" },
+  { href: "/rehber/masa-tenisi-ligleri-ve-turnuvalar", ad: "Ligler ve turnuvalar" },
+  { href: "/rehber/masa-tenisi-kulubu-nasil-kurulur", ad: "Kulüp nasıl kurulur" },
+];
+/** Kısa tür adları (menülerde). */
+const KISA_TUR: Record<string, string> = {
+  ozel_salon: "Salonlar ve akademiler", kulup: "Kulüpler", koc: "Koçlar ve özel ders", kamu_tesisi: "Belediye ve kamu tesisleri",
+  federasyon: "İl temsilcilikleri", kafe_mekan: "Kafeler ve mekanlar", universite_okul: "Üniversite ve okullar", magaza: "Mağazalar",
+};
+
+const Ok = () => <svg className="sub-ok" viewBox="0 0 24 24" strokeWidth="2.4" {...stroke} aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
+
+function AltMenu({ id, ad, aktif, genis, children }: { id: string; ad: string; aktif?: boolean; genis?: boolean; children: React.ReactNode }) {
+  return (
+    <li className={"has-sub" + (aktif ? " aktif" : "")}>
+      <button type="button" className="sub-ac" aria-expanded="false" aria-controls={id}>{ad}<Ok /></button>
+      <div className={"sub" + (genis ? " sub--genis" : "")} id={id}>{children}</div>
+    </li>
+  );
+}
+
+// Açılır menüler: dokunmatik ve klavye için tıklama, dışarı tıklama ve Esc ile kapanma; telefonda menü düğmesi.
+const MENU_JS = `(function(){var t=document.currentScript.closest('.topbar');if(!t)return;
+function kapat(x){t.querySelectorAll('.has-sub.acik').forEach(function(l){if(l!==x){l.classList.remove('acik');l.querySelector('.sub-ac').setAttribute('aria-expanded','false');}});}
+t.addEventListener('click',function(e){var b=e.target.closest('.sub-ac');if(b){var l=b.parentNode,a=!l.classList.contains('acik');kapat(l);l.classList.toggle('acik',a);b.setAttribute('aria-expanded',String(a));return;}
+var m=e.target.closest('.nav-ac');if(m){var o=!t.classList.contains('menu-acik');t.classList.toggle('menu-acik',o);m.setAttribute('aria-expanded',String(o));if(!o)kapat();}});
+document.addEventListener('click',function(e){if(!t.contains(e.target))kapat();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var l=t.querySelector('.has-sub.acik');kapat();if(l)l.querySelector('.sub-ac').focus();}});})();`;
+
+/** Üst çubuk: marka ve açılır ana menü. `interactive` yalnızca liste sayfalarında: Tüm kayıtlar/Harita yerinde görünüm değiştirir. */
 export function SiteNav({ active, interactive }: { active: NavKey; interactive?: boolean }) {
+  const nav = (k: Exclude<NavKey, null>) => ({ "data-nav": interactive ? k : undefined, "aria-current": active === k ? ("page" as const) : undefined });
   return (
     <nav className="topbar" aria-label="Ana menü">
       <div className="wrap topbar-inner">
         <a className="brand" href="/"><span className="brand-ball" aria-hidden="true" /><span className="brand-txt"><span className="brand-name">{SITE_NAME}</span><span className="brand-slogan">{SITE_SLOGAN}</span></span></a>
-        <ul className="menu">
-          {NAV.map((n) => (
-            <li key={n.key}>
-              <a href={n.href} data-nav={interactive ? n.key : undefined} aria-current={active === n.key ? "page" : undefined}>{n.label}</a>
-            </li>
-          ))}
+        <button type="button" className="nav-ac" aria-expanded="false" aria-controls="ana-menu" aria-label="Menü">
+          <svg viewBox="0 0 24 24" strokeWidth="2.2" {...stroke} aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          <span>Menü</span>
+        </button>
+        <ul className="menu" id="ana-menu">
+          <AltMenu id="m-kesfet" ad="Keşfet" aktif={active === "liste"} genis>
+            <ul className="sub-turler">
+              {TIPLER.map((t, i) => <li key={t.key}><a href={`/${t.slug}`}><span className={`sub-nokta cat-${i}`} aria-hidden="true" />{KISA_TUR[t.key] ?? t.cogul}</a></li>)}
+            </ul>
+            <div className="sub-alt"><a href="/" {...nav("liste")}>Tüm kayıtlar</a><a href="/harita">Haritada gör →</a></div>
+          </AltMenu>
+          <AltMenu id="m-kurs" ad="Kurslar">
+            <ul>{KURS_LINKLERI.map((l) => <li key={l.href}><a href={l.href}><b>{l.ad}</b>{l.not ? <small>{l.not}</small> : null}</a></li>)}</ul>
+          </AltMenu>
+          <AltMenu id="m-iller" ad="İller" aktif={active === "iller"}>
+            <ul className="sub-iller">{ILLER_LINKLERI.map(([slug, ad]) => <li key={slug}><a href={`/il/${slug}`}>{ad}</a></li>)}</ul>
+            <div className="sub-alt"><a href="/iller" aria-current={active === "iller" ? "page" : undefined}>81 ilin tamamı →</a></div>
+          </AltMenu>
+          <AltMenu id="m-rehber" ad="Rehber" aktif={active === "rehber" || active === "kanallar" || active === "hakkinda"}>
+            <ul>
+              {REHBER_LINKLERI.map((l) => <li key={l.href}><a href={l.href}>{l.ad}</a></li>)}
+              <li><a href="/kanallar" aria-current={active === "kanallar" ? "page" : undefined}>YouTube, Instagram ve siteler</a></li>
+              <li><a href="/hakkinda" aria-current={active === "hakkinda" ? "page" : undefined}>Hakkında ve veri kaynakları</a></li>
+            </ul>
+            <div className="sub-alt"><a href="/rehber" aria-current={active === "rehber" ? "page" : undefined}>Tüm rehber yazıları →</a></div>
+          </AltMenu>
+          <li><a className="menu-link" href="/harita" {...nav("harita")}>Harita</a></li>
         </ul>
         <UyeMenusu />
       </div>
+      <script dangerouslySetInnerHTML={{ __html: MENU_JS }} />
     </nav>
   );
 }
@@ -60,17 +120,6 @@ export function Crumbs({ items }: { items: { name: string; path?: string }[] }) 
     </ol>
   );
 }
-
-/** Alt menüde kısa tür adları. */
-const FOOT_TUR: Record<string, string> = {
-  ozel_salon: "Salonlar ve akademiler", kulup: "Kulüpler", koc: "Koçlar ve özel ders", kamu_tesisi: "Belediye ve kamu tesisleri",
-  federasyon: "İl temsilcilikleri", kafe_mekan: "Kafeler ve mekanlar", universite_okul: "Üniversite ve okullar", magaza: "Mağazalar",
-};
-
-const FOOT_ILLER: [string, string][] = [
-  ["istanbul", "İstanbul"], ["ankara", "Ankara"], ["izmir", "İzmir"], ["bursa", "Bursa"],
-  ["antalya", "Antalya"], ["eskisehir", "Eskişehir"], ["kocaeli", "Kocaeli"], ["konya", "Konya"],
-];
 
 function FootCol({ baslik, children }: { baslik: string; children: React.ReactNode }) {
   return (
@@ -93,25 +142,18 @@ export function SiteFooter({ children }: { children?: React.ReactNode }) {
           </div>
           <div className="foot-cols">
             <FootCol baslik="Keşfet">
-              {TIPLER.map((t) => <li key={t.key}><a href={`/${t.slug}`}>{FOOT_TUR[t.key] ?? t.cogul}</a></li>)}
+              {TIPLER.map((t) => <li key={t.key}><a href={`/${t.slug}`}>{KISA_TUR[t.key] ?? t.cogul}</a></li>)}
             </FootCol>
             <FootCol baslik="Kurs ve ücretler">
-              <li><a href="/masa-tenisi-kursu">Kurslar ve özel ders</a></li>
-              <li><a href="/masa-tenisi-ucretleri">Masa tenisi ücretleri</a></li>
-              <li><a href="/ucretsiz-masa-tenisi">Ücretsiz masa tenisi</a></li>
-              <li><a href="/cocuklar-icin-masa-tenisi">Çocuklar için</a></li>
-              <li><a href="/veteran-masa-tenisi">Veteran ve yetişkinler</a></li>
+              {KURS_LINKLERI.map((l) => <li key={l.href}><a href={l.href}>{l.ad}</a></li>)}
             </FootCol>
             <FootCol baslik="Popüler iller">
-              {FOOT_ILLER.map(([slug, ad]) => <li key={slug}><a href={`/il/${slug}`}>{ad}</a></li>)}
+              {ILLER_LINKLERI.map(([slug, ad]) => <li key={slug}><a href={`/il/${slug}`}>{ad}</a></li>)}
               <li><a href="/iller" className="foot-all">Tüm iller →</a></li>
             </FootCol>
             <FootCol baslik="Rehber">
               <li><a href="/rehber">Tüm rehber yazıları</a></li>
-              <li><a href="/rehber/masa-tenisi-kurallari">Masa tenisi kuralları</a></li>
-              <li><a href="/rehber/masa-tenisi-lisansi-nasil-alinir">Lisans nasıl alınır</a></li>
-              <li><a href="/rehber/masa-tenisi-ligleri-ve-turnuvalar">Ligler ve turnuvalar</a></li>
-              <li><a href="/rehber/masa-tenisi-kulubu-nasil-kurulur">Kulüp nasıl kurulur</a></li>
+              {REHBER_LINKLERI.map((l) => <li key={l.href}><a href={l.href}>{l.ad}</a></li>)}
               <li><a href="/kanallar">YouTube, Instagram ve siteler</a></li>
             </FootCol>
           </div>
