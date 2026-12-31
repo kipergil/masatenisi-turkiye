@@ -6,7 +6,7 @@ import { Crumbs, JsonLd, SiteFooter, SiteNav } from "@/components/chrome";
 import { getKayitlar, getPage, getPages, vitrinSec } from "@/lib/data";
 import { LinkGrid } from "@/components/sss";
 import { KURS_PATH, kursVerir } from "@/lib/kurs";
-import { breadcrumbJsonLd, seoTitle, metaDesc } from "@/lib/seo";
+import { faqJsonLd, breadcrumbJsonLd, seoTitle, metaDesc } from "@/lib/seo";
 import { UCRET_PATH } from "@/lib/ucret";
 import { OG, OG_IMAGE, SITE_NAME, abs } from "@/lib/site";
 
@@ -18,6 +18,14 @@ export async function generateStaticParams() {
 }
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Gövdedeki "Sık sorulan sorular" bölümünden (h3 soru + p yanıt) SSS işaretlemesi için çiftler. */
+function govdeSss(body: string): { s: string; c: string }[] {
+  const m = body.match(/<h2>\s*Sık sorulan sorular\s*<\/h2>([\s\S]*?)(?=<h2|$)/i);
+  if (!m) return [];
+  const duz = (h: string) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+  return [...m[1]!.matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((x) => ({ s: duz(x[1]!), c: duz(x[2]!) })).filter((x) => x.s && x.c);
+}
 
 /** Rehber yazısının konusuna göre listelere bağlantılar; sayılar canlı veriden. Bilinmeyen yazılar için genel bağlantılar. */
 async function ilgiliBaglantilar(slug: string): Promise<{ href: string; ad: string; n?: number }[]> {
@@ -46,6 +54,10 @@ async function ilgiliBaglantilar(slug: string): Promise<{ href: string; ad: stri
     "ozel-ders-rehberi": ["koc", "kurs", "ucret", "cocuk", "salon"],
     "masa-top-ve-raket-olculeri": ["magaza", "kanal", "kiralama", "kurs"],
     "lisans-ve-musabakalar": ["temsilci", "kulup", "lisansli", "kurs"],
+    "masa-tenisi-kurallari": ["kurs", "kiralama", "kafe", "magaza"],
+    "masa-tenisi-lisansi-nasil-alinir": ["temsilci", "kulup", "lisansli"],
+    "masa-tenisi-hakemi-nasil-olunur": ["temsilci", "kulup"],
+    "masa-tenisi-antrenoru-nasil-olunur": ["temsilci", "kulup", "koc", "kurs"],
   };
   return (byk[slug] ?? ["kurs", "kulup", "ucret", "iller"]).map((x) => L[x]).filter((x) => !("n" in x) || x.n);
 }
@@ -70,6 +82,7 @@ export default async function RehberYazi({ params }: Props) {
   const oneriler = vitrinSec(await getKayitlar(), page.slug, 2);
   const ilgili = await ilgiliBaglantilar(page.slug);
   const path = `/rehber/${page.slug}`;
+  const sss = govdeSss(page.body ?? "");
   return (
     <>
       <JsonLd data={[
@@ -79,6 +92,7 @@ export default async function RehberYazi({ params }: Props) {
           author: { "@type": "Organization", name: SITE_NAME }, publisher: { "@type": "Organization", name: SITE_NAME }, image: [abs(OG_IMAGE.url)],
         },
         breadcrumbJsonLd([{ name: "Keşfet", path: "/" }, { name: "Rehber", path: "/rehber" }, { name: page.title, path }]),
+        ...(sss.length ? [faqJsonLd(sss)] : []),
       ]} />
       <a className="skip-link" href="#content">İçeriğe geç</a>
       <header className="site-header"><SiteNav active="rehber" /></header>
