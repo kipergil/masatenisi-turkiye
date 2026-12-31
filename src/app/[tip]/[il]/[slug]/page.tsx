@@ -5,7 +5,7 @@ import { sahiplenilebilir, sahiplenYolu } from "@/lib/uyelik/sabitler";
 import { gunlukSira, sponsorUrl } from "@/lib/sponsor";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Crumbs, JsonLd, OutIcon, PhoneIcon, PinIcon, ShareIcon, SiteFooter, SiteNav, StarIcon } from "@/components/chrome";
+import { ClockIcon, Crumbs, JsonLd, OutIcon, TagIcon, PhoneIcon, PinIcon, ShareIcon, SiteFooter, SiteNav, StarIcon } from "@/components/chrome";
 import { LinkGrid, Sss } from "@/components/sss";
 import { catClass } from "@/components/kayit-list";
 import { LegacyScripts } from "@/components/legacy-scripts";
@@ -75,7 +75,7 @@ export default async function KayitPage({ params }: Props) {
   const norm = (u: string) => u.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
   const adNorm = (s: string) => s.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
   const kendi = new Set([k.instagram, k.web].filter(Boolean).map(norm));
-  const kanallar = kanalTum.filter((x) => kendi.has(norm(x.url)) || adNorm(x.ad) === adNorm(k.ad)).filter((x) => !(x.platform === "instagram" && k.instagram && norm(x.url) === norm(k.instagram)));
+  const kanallar = kanalTum.filter((x) => kendi.has(norm(x.url)) || adNorm(x.ad) === adNorm(k.ad)).filter((x) => !(x.platform === "instagram" && k.instagram && norm(x.url) === norm(k.instagram)) && !(k.web && norm(x.url) === norm(k.web)));
   const ilList = all.filter((x) => x.ilSlug === k.ilSlug);
   // Premium: aynı ildeki diğer kayıtların sayfalarında "Bölgede öne çıkan" (önce aynı tür).
   const oneCikan = gunlukSira(ilList.filter((x) => x.slug !== k.slug && x.sp?.paket === "premium"), k.slug)
@@ -117,34 +117,29 @@ export default async function KayitPage({ params }: Props) {
       <a className="skip-link" href="#content">Kayda geç</a>
       <header className="site-header"><SiteNav active={null} /></header>
 
-      <main id="content" tabIndex={-1}>
-        <div className="wrap">
-          <Crumbs items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
-          <article className={`detail ${catClass(k)}`}>
-            <header className="detail-head">
-              <div className="detail-badges">
-                <a className="org-btn" href={k.ilce ? ilceHref(k.ilSlug, k.ilceSlug) : ilHref(k.ilSlug)} title={`${yerText(k)} kayıtlarını göster`}>
-                  <PinIcon className="org-ico" /><span className="visually-hidden">Konum: </span><span>{yerText(k)}</span>
-                </a>
-                <span className="tag">{t.ad}</span>
-                {k.sponsor ? <span className="sp-badge" title="Ücretli öne çıkarma">Sponsorlu</span> : null}
-                {k.sahipDogrulandi ? <span className="sahip-badge" title="Bu kaydın sahibi doğrulandı; bilgileri kendisi güncelliyor">✓ Sahibi yönetiyor</span> : null}
-              </div>
-              <h1 className="detail-title">{k.ad}</h1>
-              {k.sponsor && k.sponsorMetni ? <p className="sp-text">{k.sponsorMetni}</p> : null}
+      <main id="content" tabIndex={-1} className={`detay ${catClass(k)}`}>
+        <section className="detail-hero">
+          <div className="wrap">
+            <Crumbs items={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))} />
+            <div className="detail-badges">
+              <span className="tag">{t.ad}</span>
+              {k.sponsor ? <span className="sp-badge" title="Ücretli öne çıkarma">Sponsorlu</span> : null}
+              {k.sahipDogrulandi ? <span className="sahip-badge" title="Bu kaydın sahibi doğrulandı; bilgileri kendisi güncelliyor">✓ Sahibi yönetiyor</span> : null}
+            </div>
+            <h1 className="detail-title">{k.ad}</h1>
+            <p className="detail-yer">
+              <PinIcon className="org-ico" />
+              <a href={k.ilce ? ilceHref(k.ilSlug, k.ilceSlug) : ilHref(k.ilSlug)} title={`${yerText(k)} kayıtlarını göster`}>{yerText(k)}</a>
               {k.puan != null ? (
-                <p className="detail-rating">
-                  <StarIcon /> Google Haritalar&apos;da {String(k.puan).replace(".", ",")} puan{k.yorum != null ? `, ${k.yorum} yorum` : ""}
-                  {k.mapsUrl ? <> · <a href={k.mapsUrl} target="_blank" rel="noopener nofollow">Yorumları Google&apos;da oku</a></> : null}
-                </p>
+                <span className="detail-puan"><StarIcon /> <b>{String(k.puan).replace(".", ",")}</b>{k.yorum != null ? <> · {k.yorum} yorum</> : null}{k.mapsUrl ? <> · <a href={k.mapsUrl} target="_blank" rel="noopener nofollow">Google yorumları</a></> : null}</span>
               ) : null}
-            </header>
-
+            </p>
+            {k.sponsor && k.sponsorMetni ? <p className="sp-text">{k.sponsorMetni}</p> : null}
             <div className="detail-actions">
               {cta ? (cta.url.startsWith("tel:")
-                ? <a className="btn primary sp-cta" style={{ marginLeft: 0 }} href={cta.url}>{cta.metin}</a>
-                : <a className="btn primary sp-cta" style={{ marginLeft: 0 }} href={sponsorUrl(cta.url, "detay-cta")} target="_blank" rel="noopener sponsored">{cta.metin}<OutIcon /></a>) : null}
-              {tel ? <a className={cta ? "btn" : "btn primary"} style={{ marginLeft: 0 }} href={tel}><PhoneIcon /><span>Ara: {telefonlar[0]}</span></a> : null}
+                ? <a className="btn primary sp-cta" href={cta.url}>{cta.metin}</a>
+                : <a className="btn primary sp-cta" href={sponsorUrl(cta.url, "detay-cta")} target="_blank" rel="noopener sponsored">{cta.metin}<OutIcon /></a>) : null}
+              {tel ? <a className={cta ? "btn" : "btn primary"} href={tel}><PhoneIcon /><span>Ara: {telefonlar[0]}</span></a> : null}
               <a className="btn" href={mapsLink(k)} target="_blank" rel="noopener nofollow"><PinIcon /><span>{kesin || k.mapsUrl ? "Yol tarifi" : "Haritada ara"}</span></a>
               {k.web ? <a className="btn" href={webHref} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}><OutIcon /><span>Web sitesi</span></a> : null}
               {email ? <a className="btn" href={`mailto:${email}`}><span>E-posta</span></a> : null}
@@ -152,7 +147,18 @@ export default async function KayitPage({ params }: Props) {
               <button type="button" className="btn" id="share" data-share="1"><ShareIcon /><span>Paylaş</span></button>
               <span className="share-status" id="share-status" role="status" />
             </div>
+          </div>
+        </section>
 
+        <div className="wrap">
+          <ul className="d-facts" aria-label="Kısa bilgiler">
+            <li><span className="d-ico"><PinIcon /></span><span><b>Adres</b><span>{k.adres || `${yerText(k)} (tam adres bilinmiyor)`}</span></span></li>
+            {telefonlar.length ? <li><span className="d-ico"><PhoneIcon /></span><span><b>Telefon</b><span>{tel ? <a href={tel}>{telefonlar[0]}</a> : telefonlar[0]}</span></span></li> : null}
+            {k.saatler ? <li><span className="d-ico"><ClockIcon /></span><span><b>Çalışma saatleri {saatSpec(k.saatler) ? <span className="acik-rozet" data-saat={JSON.stringify(saatSpec(k.saatler))} hidden /> : null}</b><span className="d-saat">{k.saatler}</span></span></li> : null}
+            {ucretler.length ? <li><span className="d-ico">₺</span><span><b>Ücret</b><span>{ucretler[0]}{ucretler.length > 1 ? ` (+${ucretler.length - 1})` : ""}</span></span></li>
+              : <li><span className="d-ico"><TagIcon /></span><span><b>Tür</b><span><a href={tipHref(t)}>{t.ad}</a></span></span></li>}
+          </ul>
+          <article className="detail">
             <div className="detail-layout">
               <div className="detail-main">
                 <section className="detail-section" aria-labelledby="about-h">
@@ -184,14 +190,16 @@ export default async function KayitPage({ params }: Props) {
                   </section>
                 ) : null}
 
+              </div>
+
+              <div className="detail-alt">
                 {yakin.length ? (
                   <section className="detail-section" aria-labelledby="near-h">
                     <h2 id="near-h">Yakınındaki yerler</h2>
-                    <ul className="more-list">
+                    <ul className="mini-grid">
                       {yakin.map(({ x, km }) => (
                         <li className={catClass(x)} key={x.slug}>
-                          <a href={kayitHref(x)}>{x.ad}</a>
-                          <span>{tipOf(x).ad} · {String(km < 10 ? km.toFixed(1) : Math.round(km)).replace(".", ",")} km</span>
+                          <a href={kayitHref(x)}><b>{x.ad}</b><span>{tipOf(x).ad}</span><em>{String(km < 10 ? km.toFixed(1) : Math.round(km)).replace(".", ",")} km</em></a>
                         </li>
                       ))}
                     </ul>
@@ -201,12 +209,12 @@ export default async function KayitPage({ params }: Props) {
                 {ayniTur.length ? (
                   <section className="detail-section" aria-labelledby="same-h">
                     <h2 id="same-h">{k.il} ilindeki diğer {t.kucuk} kayıtları</h2>
-                    <ul className="more-list">
+                    <ul className="mini-grid">
                       {ayniTur.map((x) => (
-                        <li className={catClass(x)} key={x.slug}><a href={kayitHref(x)}>{x.ad}</a><span>{yerText(x)}</span></li>
+                        <li className={catClass(x)} key={x.slug}><a href={kayitHref(x)}><b>{x.ad}</b><span>{yerText(x)}</span>{x.puan != null ? <em>★ {String(x.puan).replace(".", ",")}</em> : null}</a></li>
                       ))}
-                      <li className="more-all"><a href={tipIlHref(t, k.ilSlug)}>{k.il}: tüm {t.kucuk} kayıtları</a></li>
                     </ul>
+                    <p className="d-tumu"><a href={tipIlHref(t, k.ilSlug)}>{k.il}: tüm {t.kucuk} kayıtları →</a></p>
                   </section>
                 ) : null}
 
@@ -225,9 +233,9 @@ export default async function KayitPage({ params }: Props) {
                 <section className="side-box">
                   <h2>İletişim ve konum</h2>
                   <dl className="side-facts">
-                    {k.adres ? <div><dt>Adres</dt><dd>{k.adres}</dd></div> : null}
-                    {telefonlar.length ? <div><dt>Telefon</dt><dd>{telefonlar.map((x) => { const h = telHref(x); return <span className="side-line" key={x}>{h ? <a href={h}>{x}</a> : x}</span>; })}</dd></div> : null}
-                    {k.saatler ? <div><dt>Çalışma saatleri</dt><dd>{k.saatler}{saatSpec(k.saatler) ? <> <span className="acik-rozet" data-saat={JSON.stringify(saatSpec(k.saatler))} hidden /></> : null}</dd></div> : null}
+                    {/* Adres, ilk telefon ve kısa saat üstteki kısa bilgilerde; burada yalnızca fazlası */}
+                    {telefonlar.length > 1 ? <div><dt>Telefon</dt><dd>{telefonlar.map((x) => { const h = telHref(x); return <span className="side-line" key={x}>{h ? <a href={h}>{x}</a> : x}</span>; })}</dd></div> : null}
+                    {k.saatler && k.saatler.length > 90 ? <div><dt>Çalışma saatleri</dt><dd>{k.saatler}</dd></div> : null}
                     {k.web ? <div><dt>Web</dt><dd><a href={webHref} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}>{hostOf(k.web)}</a></dd></div> : null}
                     {email ? <div><dt>E-posta</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div> : null}
                     {k.instagram ? <div><dt>Instagram</dt><dd><a href={k.instagram} target="_blank" rel="noopener nofollow">@{k.instagram.replace(/\/$/, "").split("/").pop()}</a></dd></div> : null}
