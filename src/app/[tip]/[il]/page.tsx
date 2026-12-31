@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
-import { LinkGrid, Sss } from "@/components/sss";
+import { Cipler, LinkGrid, Sss, TurCipleri } from "@/components/sss";
 import { getIller, getKayitlar, vitrinSec, ilceSayim, tipSayim } from "@/lib/data";
 import { yerSss } from "@/lib/metin";
 import { breadcrumbJsonLd, de, kucukBas, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, listJsonLd, tipHref, tipIlHref } from "@/lib/seo";
@@ -36,7 +36,12 @@ async function load(p: Props["params"]) {
   const ilRow = iller.find((i) => i.slug === il);
   if (!ilRow) return null;
   const ilList = all.filter((k) => k.ilSlug === il);
-  return { t, il: ilRow, ilList, list: ilList.filter((k) => k.tip === t.key) };
+  const yakin = ilRow.lat == null ? [] : iller
+    .filter((i) => i.slug !== il && i.lat != null && i.lng != null && all.some((k) => k.ilSlug === i.slug && k.tip === t.key))
+    .map((i) => ({ i, n: all.filter((k) => k.ilSlug === i.slug && k.tip === t.key).length, km: Math.hypot((i.lat! - ilRow.lat!) * 111, (i.lng! - ilRow.lng!) * 85) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 10);
+  return { t, il: ilRow, ilList, list: ilList.filter((k) => k.tip === t.key), yakin };
 }
 
 const baslik = (il: string, cogul: string) => `${il} ${kucukBas(cogul)}`;
@@ -67,15 +72,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TipIlPage({ params }: Props) {
   const d = await load(params);
   if (!d) notFound();
-  const { t, il, list, ilList } = d;
+  const { t, il, list, ilList, yakin } = d;
   const title = baslik(il.ad, t.cogul);
   const ilceler = ilceSayim(list);
   const sss = yerSss(il.ad, ilList);
   const crumbs = [{ name: "Keşfet", path: "/" }, { name: t.cogul, path: tipHref(t) }, { name: il.ad, path: tipIlHref(t, il.slug) }];
+  const puanlar = list.filter((k) => k.puan != null).map((k) => k.puan!);
   return (
     <Feed
       view="liste"
       nav={null}
+      sayfa="il-sayfa"
+      heroCat={tipIndex(t.key)}
       scope={{ tip: t.key, il: il.slug }}
       ozet={<Ozet yer={il.ad} list={list} />}
       vitrin={{ list: vitrinSec(list, t.key + il.slug).length ? vitrinSec(list, t.key + il.slug) : vitrinSec(ilList, il.slug, 2), baslik: `${de(il.ad)} öne çıkanlar`, yer: "tur-il-vitrin" }}
@@ -84,23 +92,43 @@ export default async function TipIlPage({ params }: Props) {
       lead={list.length
         ? `${de(il.ad)} kayıtlı ${list.length} ${t.kucuk}. ${t.giris}`
         : `${de(il.ad)} henüz kayıtlı ${t.kucuk} yok. Aşağıdan ildeki diğer kayıtlara bakabilirsiniz.`}
+      kpis={list.length ? [
+        { num: list.length, label: t.kucuk },
+        ...(ilceler.length ? [{ num: ilceler.length, label: "ilçe" }] : []),
+        ...(puanlar.length ? [{ num: (puanlar.reduce((a, b) => a + b, 0) / puanlar.length).toFixed(1).replace(".", ","), label: "ortalama Google puanı" }] : []),
+        { num: ilList.length, label: `${il.ad}: tüm kayıtlar`, href: ilHref(il.slug) },
+      ] : undefined}
+      heroExtra={<TurCipleri aktif={t.key} items={tipSayim(ilList).map((x) => ({ key: x.tip.key, href: tipIlHref(x.tip, il.slug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) }))} />}
       list={list}
       heading={title}
       subheading={`${list.length} kayıt`}
       jsonLd={[listJsonLd(title, list), breadcrumbJsonLd(crumbs), ...(sss.length ? [faqJsonLd(sss)] : [])]}
     >
-      <h2>{de(il.ad)} diğer türler</h2>
-      <LinkGrid cat items={[
-        { href: ilHref(il.slug), ad: `${il.ad}: tüm kayıtlar`, n: ilList.length },
-        ...tipSayim(ilList).filter((x) => x.tip.key !== t.key).map((x) => ({ href: tipIlHref(x.tip, il.slug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) })),
-      ]} />
       {ilceler.length ? (
-        <>
-          <h2>İlçelere göre</h2>
-          <LinkGrid items={ilceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
-        </>
+        <section className="il-sec">
+          <h2>{il.ad}: ilçelere göre</h2>
+          <Cipler items={ilceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
+        </section>
       ) : null}
-      <Sss items={sss} baslik={`${il.ad} masa tenisi: sık sorulan sorular`} />
+      <section className="il-sec">
+        <h2>{de(il.ad)} diğer türler</h2>
+        <LinkGrid cat items={[
+          { href: ilHref(il.slug), ad: `${il.ad}: tüm kayıtlar`, n: ilList.length },
+          ...tipSayim(ilList).filter((x) => x.tip.key !== t.key).map((x) => ({ href: tipIlHref(x.tip, il.slug), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) })),
+        ]} />
+      </section>
+      {yakin.length ? (
+        <section className="il-sec">
+          <h2>Yakın illerdeki {kucukBas(t.cogul)}</h2>
+          <Cipler items={yakin.map(({ i, n }) => ({ href: tipIlHref(t, i.slug), ad: i.ad, n }))} />
+          <p className="d-tumu"><a href={tipHref(t)}>Türkiye geneli: tüm {t.kucuk} kayıtları →</a></p>
+        </section>
+      ) : null}
+      {sss.length ? (
+        <section className="il-sec">
+          <Sss items={sss} baslik={`${il.ad} masa tenisi: sık sorulan sorular`} />
+        </section>
+      ) : null}
     </Feed>
   );
 }
