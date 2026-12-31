@@ -2,6 +2,7 @@ import { UyeMenusu } from "@/components/uyelik/uye-menusu";
 import { ILETISIM_EPOSTA, REKLAM_ACIK } from "@/lib/reklam";
 import { safeJson, SITE_NAME, SITE_SLOGAN } from "@/lib/site";
 import { TIPLER } from "@/lib/tipler";
+import { TUM_ARACLAR_URL } from "@/lib/araclar";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
@@ -174,7 +175,7 @@ export function SiteFooter({ children }: { children?: React.ReactNode }) {
             <li><a href="/gizlilik">Gizlilik ve çerezler</a></li>
             {ILETISIM_EPOSTA ? <li><a href="/reklam">Reklam ve sponsorluk</a></li> : null}
             <li><a href="/araclar">Diğer masa tenisi araçları</a></li>
-            <li><a href="https://kipergil.github.io/tools/" target="_blank" rel="noopener">Tüm araçlarım</a></li>
+            <li><a href={TUM_ARACLAR_URL} target="_blank" rel="noopener">Tüm araçlarım</a></li>
             {REKLAM_ACIK ? <li><button type="button" className="linkish" data-cerez-ac="1" hidden>Çerez tercihleri</button></li> : null}
           </ul>
           <p className="foot-copy">© {new Date().getFullYear()} {SITE_NAME}</p>
