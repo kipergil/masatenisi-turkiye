@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
-import { LinkGrid, Sss } from "@/components/sss";
-import { getIller, getKayitlar, vitrinSec, ilceSayim } from "@/lib/data";
+import { Cipler, Sss, TurCipleri } from "@/components/sss";
+import { getIller, getKayitlar, vitrinSec, ilceSayim, tipSayim, type Kayit } from "@/lib/data";
 import { turOzeti, yerSss } from "@/lib/metin";
-import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilkSigan, ilHref, ilceHref, listJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilkSigan, ilHref, ilceHref, kayitHref, listJsonLd, tipIlHref } from "@/lib/seo";
+import { tipIndex } from "@/lib/tipler";
 import { OG, OG_IMAGE } from "@/lib/site";
 import { BOLGELER, bolgeBul, bolgeninKayitlari, kaydinBolgesi } from "@/lib/bolge";
 import { kursHref, kursVerir } from "@/lib/kurs";
@@ -69,37 +70,85 @@ export default async function IlcePage({ params }: Props) {
     { name: "Keşfet", path: "/" }, { name: "İller", path: "/iller" }, { name: il.ad, path: ilHref(il.slug) },
     { name: ilce.ad, path: ilceHref(il.slug, ilce.slug) },
   ];
+  const turler = tipSayim(list);
+  const puanlar = list.filter((k) => k.puan != null).map((k) => k.puan!);
+  // Diğer ilçeler: kayıtların konum ortalamasına göre en yakından uzağa (konum yoksa kayıt sayısına göre).
+  const merkez = (l: Kayit[]) => { const p = l.filter((k) => k.lat != null && k.lng != null); return p.length ? { lat: p.reduce((a, k) => a + k.lat!, 0) / p.length, lng: p.reduce((a, k) => a + k.lng!, 0) / p.length } : null; };
+  const bu = merkez(list);
+  const digerIlceler = ilceSayim(bolge ? list : ilList).filter((x) => x.slug !== ilce.slug).map((x) => {
+    const m = bu ? merkez(ilList.filter((k) => k.ilceSlug === x.slug)) : null;
+    return { ...x, km: bu && m ? Math.hypot((m.lat - bu.lat) * 111, (m.lng - bu.lng) * 85) : Infinity };
+  }).sort((a, b) => a.km - b.km || b.n - a.n);
+  const yakinSirali = !bolge && digerIlceler.some((x) => x.km !== Infinity);
+  const turHref = (tKey: string) => { const t = turler.find((x) => x.tip.key === tKey)!.tip; return bolge ? tipIlHref(t, il.slug) : `${tipIlHref(t, il.slug)}?ilce=${ilce.slug}`; };
   return (
     <Feed
       view="liste"
       nav="iller"
+      sayfa="il-sayfa"
       scope={{ il: il.slug, ilce: ilce.slug }}
       ozet={<Ozet yer={yer} list={list} ilceler={!!bolge} />}
       vitrin={{ list: vitrinSec(list, ilce.slug), baslik: `${ilce.ad} bölgesinde öne çıkanlar`, yer: "ilce-vitrin" }}
       crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))}
       h1={bolge ? `${il.ad} ${bolge.ad} masa tenisi` : `${ilce.ad} masa tenisi (${il.ad})`}
-      lead={`${de(yer)} masa tenisi oynayabileceğiniz yerler ve ders alabileceğiniz kişiler: ${turOzeti(list)}.`}
+      lead={`${de(yer)} masa tenisi oynayabileceğiniz yerler ve ders alabileceğiniz kişiler. ${il.ad} ili, ${il.bolge} Bölgesi.`}
+      kpis={[
+        { num: list.length, label: "kayıt" },
+        ...(kurs.length ? [{ num: kurs.length, label: "kurs ve özel ders", href: kursHref(il.slug, ilce.slug) }] : []),
+        ...(puanlar.length ? [{ num: (puanlar.reduce((a, b) => a + b, 0) / puanlar.length).toFixed(1).replace(".", ","), label: "ortalama Google puanı" }] : [{ num: turler.length, label: "tür" }]),
+        { num: ilList.length, label: `${il.ad}: tüm kayıtlar`, href: ilHref(il.slug) },
+      ]}
+      heroExtra={<TurCipleri items={turler.map((x) => ({ key: x.tip.key, href: turHref(x.tip.key), ad: x.tip.ad, n: x.n, c: tipIndex(x.tip.key) }))} />}
       list={list}
       heading={`${de(yer)} masa tenisi`}
       subheading={`${list.length} kayıt`}
       jsonLd={[listJsonLd(`${de(yer)} masa tenisi`, list), breadcrumbJsonLd(crumbs), ...(sss.length ? [faqJsonLd(sss)] : [])]}
     >
-      {kurs.length || ust ? (
-        <>
-          <h2>{de(yer)} ayrıca</h2>
-          <LinkGrid items={[
-            ...(kurs.length ? [{ href: kursHref(il.slug, ilce.slug), ad: `${yer} masa tenisi kursu ve özel ders`, n: kurs.length }] : []),
-            ...(ust ? [{ href: ilceHref(il.slug, ust.slug), ad: `${il.ad} ${ust.ad}: tüm ilçeler`, n: bolgeninKayitlari(ust, ilList).length }] : []),
-          ]} />
-        </>
+      {turler.length > 1 && list.length >= 5 ? (
+        <section className="il-sec">
+          <h2>{de(yer)} türe göre öne çıkanlar</h2>
+          <div className="one-cikan">
+            {turler.map((x) => {
+              const enIyi = list.filter((k) => k.tip === x.tip.key).sort((a, b) => b.skor - a.skor).slice(0, 3);
+              return (
+                <section key={x.tip.key} className={`oc cat-${tipIndex(x.tip.key)}`}>
+                  <h3><a href={turHref(x.tip.key)}>{x.tip.ad}</a> <span className="count">{x.n}</span></h3>
+                  <ul>{enIyi.map((k) => <li key={k.slug}><a href={kayitHref(k)}>{k.ad}</a>{k.ilce && bolge ? <span>{k.ilce}</span> : null}</li>)}</ul>
+                  {x.n > enIyi.length ? <a className="oc-all" href={turHref(x.tip.key)}>Tümü ({x.n}) →</a> : null}
+                </section>
+              );
+            })}
+          </div>
+        </section>
       ) : null}
-      <h2>{bolge ? `${bolge.ad} ilçeleri` : `${il.ad} ilinin diğer ilçeleri`}</h2>
-      <LinkGrid items={[
-        { href: ilHref(il.slug), ad: `${il.ad}: tüm kayıtlar`, n: ilList.length },
-        ...(il.slug === "istanbul" ? BOLGELER.filter((b) => b.slug !== ilce.slug).map((b) => ({ href: ilceHref(il.slug, b.slug), ad: `İstanbul ${b.ad}`, n: bolgeninKayitlari(b, ilList).length })) : []),
-        ...ilceSayim(bolge ? list : ilList).filter((x) => x.slug !== ilce.slug).map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n })),
-      ]} />
-      <Sss items={sss} baslik={`${ilce.ad} masa tenisi: sık sorulan sorular`} />
+
+      {kurs.length || ust ? (
+        <section className="il-sec">
+          <h2>{de(yer)} ayrıca</h2>
+          <ul className="il-linkler">
+            {kurs.length ? <li><a href={kursHref(il.slug, ilce.slug)}><b>{yer} masa tenisi kursu ve özel ders</b><span>{kurs.length} kayıt</span></a></li> : null}
+            {ust ? <li><a href={ilceHref(il.slug, ust.slug)}><b>{il.ad} {ust.ad}: tüm ilçeler</b><span>{bolgeninKayitlari(ust, ilList).length} kayıt</span></a></li> : null}
+            <li><a href={ilHref(il.slug)}><b>{il.ad}: tüm kayıtlar</b><span>{ilList.length} kayıt</span></a></li>
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="il-sec">
+        <h2>{bolge ? `${bolge.ad} ilçeleri` : yakinSirali ? `${ilce.ad} yakınındaki ilçeler` : `${il.ad} ilinin diğer ilçeleri`}</h2>
+        {il.slug === "istanbul" ? (
+          <Cipler items={BOLGELER.filter((b) => b.slug !== ilce.slug).map((b) => ({ href: ilceHref(il.slug, b.slug), ad: `İstanbul ${b.ad}`, n: bolgeninKayitlari(b, ilList).length }))} />
+        ) : null}
+        <div className={il.slug === "istanbul" ? "il-h2-ara" : undefined}>
+          <Cipler items={digerIlceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
+        </div>
+        <p className="d-tumu"><a href={ilHref(il.slug)}>{il.ad}: tüm kayıtlar ({ilList.length}) →</a></p>
+      </section>
+
+      {sss.length ? (
+        <section className="il-sec">
+          <Sss items={sss} baslik={`${ilce.ad} masa tenisi: sık sorulan sorular`} />
+        </section>
+      ) : null}
     </Feed>
   );
 }
