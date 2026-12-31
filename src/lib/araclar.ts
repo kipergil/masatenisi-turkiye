@@ -12,7 +12,7 @@ export interface Arac {
 }
 
 export const ARAC_PATH = "/araclar";
-export const TUM_ARACLAR_URL = "https://kipergil.github.io/tools/";
+export const TUM_ARACLAR_URL = "https://table-tennis-tools.vercel.app/";
 
 export const ARACLAR: Arac[] = [
   { slug: "table-tennis-tools", ad: "Table Tennis Tools", url: "https://table-tennis-tools.vercel.app/", etiket: "Buradan başlayın", oneCikan: true,
