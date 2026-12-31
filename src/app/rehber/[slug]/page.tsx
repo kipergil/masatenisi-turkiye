@@ -47,6 +47,7 @@ async function ilgiliBaglantilar(slug: string): Promise<{ href: string; ad: stri
     kafe: { href: "/kafe-ve-mekanlar", ad: "Masa tenisi olan kafeler", n: say((k) => k.tip === "kafe_mekan") },
     harita: { href: "/harita", ad: "Masa tenisi haritası" },
     iller: { href: "/iller", ad: "İl il masa tenisi" },
+    veteran: { href: "/veteran-masa-tenisi", ad: "Veteran ve yetişkin masa tenisi" },
   };
   const byk: Record<string, (keyof typeof L)[]> = {
     "masa-tenisine-nasil-baslanir": ["kurs", "cocuk", "kamu", "kiralama", "kafe", "iller"],
@@ -58,6 +59,9 @@ async function ilgiliBaglantilar(slug: string): Promise<{ href: string; ad: stri
     "masa-tenisi-lisansi-nasil-alinir": ["temsilci", "kulup", "lisansli"],
     "masa-tenisi-hakemi-nasil-olunur": ["temsilci", "kulup"],
     "masa-tenisi-antrenoru-nasil-olunur": ["temsilci", "kulup", "koc", "kurs"],
+    "masa-tenisi-kulubu-nasil-kurulur": ["temsilci", "kulup", "salon"],
+    "masa-tenisi-ligleri-ve-turnuvalar": ["kulup", "lisansli", "temsilci", "kanal"],
+    "veteran-masa-tenisi": ["veteran", "kulup", "salon", "kurs"],
   };
   return (byk[slug] ?? ["kurs", "kulup", "ucret", "iller"]).map((x) => L[x]).filter((x) => !("n" in x) || x.n);
 }

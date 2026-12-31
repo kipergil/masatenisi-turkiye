@@ -14,7 +14,12 @@ Hazırlanma: 31 Aralık 2026. İlk ölçüm: **28 Ocak 2027** (4 hafta sonra), s
 | 2 | Yapılandırılmış çalışma saatleri | 84 kayıttan 70'inde openingHoursSpecification |
 | 2 | Site haritası dizini | /sitemap.xml → genel, iller, tur-il, kayitlar, rehber |
 | 2 | Yetim sayfa denetimi | `pnpm seo:yetim [taban-adres]` (820 adres, yetim 0) |
-| 3 | Kaynaklı rehber yazıları | /rehber/… (Directus ttt_pages) |
+| 3 | Kaynaklı rehber yazıları (7) | kurallar, lisans, hakem, antrenör, kulüp kurma, lig ve turnuvalar, veteran |
+| 4 | İlk ekran kısa yanıt ve öne çıkan 3 yer | il, ilçe, tür+il ve kurs sayfaları |
+| 4 | Veteran ve yetişkin sayfası | /veteran-masa-tenisi |
+| 4 | Şu an açık / kapalı rozeti | yapılandırılmış saati olan kayıtlar |
+| 4 | İlçe zenginleştirme (Google Haritalar) | 42 kayda ilçe; kalan 115 kayıt kota sıfırlanınca |
+| 5 | Clerk yalnızca üyelik sayfalarında | ana sayfa mobil performans 70 → 96, il sayfası 78 → 99 (canlı Lighthouse) |
 
 ## 2. Search Console'da bakılacaklar (28 Ocak 2027)
 
@@ -63,10 +68,9 @@ En büyük boşluklar: kulüplerin ilçe, adres ve telefon bilgisi; İstanbul'da
 ## 4. Sonraki iterasyon (öncelik sırasıyla)
 
 1. **Kulüplerin ilçe ve adresleri**: TMTF kulüp listesi, Google Haritalar ve kulüp sitelerinden kaynaklı doldurma (önce İstanbul, Ankara, İzmir). Bu, ilçe ve yaka sayfalarının kapsamını doğrudan büyütür.
-2. **İlk ekran yanıt bloğu**: liste sayfalarında H1 altında "kaç yer, kaçı ücretsiz, en çok hangi ilçede, fiyat aralığı" özeti ve en iyi 3 seçenek.
-3. **Ana sayfayı kısaltma ve Core Web Vitals**: ana sayfa ~14.600 kelime; ilk 20 kaydı sunucuda çiz, gerisini sayfala. Lighthouse mobilde LCP < 2,5 s, CLS < 0,1.
-4. **Kitle sayfaları**: /yetiskinler-icin-masa-tenisi ve /veteran-masa-tenisi; yaş/seviye alanı %5 dolu olduğu için önce veri.
-5. **Sahiplenme akışına saat ve fotoğraf**: onaylı düzenleme formuna çalışma saati (yapılandırılmış) ve fotoğraf alanı.
-6. **Rehber kümesi devamı**: kulüp nasıl kurulur, salon açmak, lig ve turnuva takvimi, antrenman programı.
+2. **Fotoğraflar**: sahiplerin yükleyeceği fotoğraflar için depolama (Directus dosyaları) ve onaylı düzenleme akışına fotoğraf alanı.
+3. **Yaş/seviye verisi** (%5 dolu): çocuk ve veteran sayfaları bunu kullanıyor; kaynaklı doldurma.
+4. **Rehber kümesi devamı**: salon açmak (maliyet kalemleri, kaynaklı), antrenman programı ve driller, raket seçimi.
+5. **Core Web Vitals izleme**: ana sayfa LCP 2,4 s (sınırda); hero görseli ve yazı tipi önceliği.
 7. **Site dışı** (kullanıcı onayıyla): listelenen kulüp ve salonlara bilgilendirme e-postası; il temsilcilikleri, belediyeler ve üniversite kulüplerinden bağlantı; kanallar listesindeki üreticilerle iş birliği.
 8. Her ay `pnpm seo:yetim https://www.masatenisirehberi.xyz` çalıştır; yetim sayfa çıkarsa iç bağlantı ekle.
