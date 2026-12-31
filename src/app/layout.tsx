@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import { OG, OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
-import { ClerkProvider } from "@clerk/nextjs";
-import { trTR } from "@clerk/localizations";
 import { CerezBandi, ReklamBasi } from "@/components/reklam";
 
 // Yazı tipi siteden sunulur: Google Fonts CSS'i ilk boyamayı bekletmez.
@@ -37,12 +35,6 @@ export const viewport: Viewport = { themeColor: "#17408b", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider
-      localization={trTR}
-      signInUrl="/giris"
-      signUpUrl="/uye-ol"
-      appearance={{ variables: { colorPrimary: "#17408b", fontFamily: "var(--font-bricolage), system-ui, sans-serif", borderRadius: "10px" } }}
-    >
     <html lang="tr" className={font.variable}>
       <head>
         {/* Harita CSS'i ve betikleri yalnızca harita açılınca yüklenir (public/js/common.js: loadLeaflet). */}
@@ -64,6 +56,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CerezBandi />
       </body>
     </html>
-    </ClerkProvider>
   );
 }
