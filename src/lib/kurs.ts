@@ -5,7 +5,9 @@ import { noktaliBol } from "@/lib/ucret";
 
 /** Kurs sayfalarının kök adresi: /masa-tenisi-kursu ve /masa-tenisi-kursu/<il> */
 export const KURS_PATH = "/masa-tenisi-kursu";
-export const kursHref = (ilSlug?: string) => (ilSlug ? `${KURS_PATH}/${ilSlug}` : KURS_PATH);
+/** İlçe ve bölge kurs sayfaları bu sayıdan az kayıtla dizine eklenmez ve site haritasına girmez. */
+export const KURS_ILCE_SINIR = 3;
+export const kursHref = (ilSlug?: string, ilceSlug?: string) => (ilSlug ? `${KURS_PATH}/${ilSlug}${ilceSlug ? `/${ilceSlug}` : ""}` : KURS_PATH);
 
 /** Kurs ya da ders veren kayıt: kurs veya özel ders etiketi olan her yer ve bütün bireysel koçlar. public/js/app.js aynı kuralı kullanır. */
 export const kursVerir = (k: Pick<Kayit, "tip" | "etiketler">) =>

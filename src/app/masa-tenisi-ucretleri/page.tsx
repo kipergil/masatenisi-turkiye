@@ -7,7 +7,7 @@ import { liste } from "@/lib/metin";
 import { breadcrumbJsonLd, faqJsonLd, kayitHref, metaDesc, tipIlHref, tipOf } from "@/lib/seo";
 import { OG, OG_IMAGE, SITE_NAME, abs } from "@/lib/site";
 import { TIP_BY_KEY } from "@/lib/tipler";
-import { UCRET_PATH, type UcretNotu, araligiYaz, ortanca, tlYaz, ucretNotlari } from "@/lib/ucret";
+import { UCRET_IL_SINIR, UCRET_PATH, ucretHref, type UcretNotu, araligiYaz, ortanca, tlYaz, ucretNotlari } from "@/lib/ucret";
 
 export const revalidate = 900;
 
@@ -144,7 +144,7 @@ export default async function UcretPage() {
                   <tbody>
                     {ilSatirlar.map((x) => (
                       <tr key={x.ilSlug}>
-                        <th scope="row"><a href={kursHref(x.ilSlug)}>{x.il}</a></th>
+                        <th scope="row"><a href={all.filter((k) => k.ilSlug === x.ilSlug && k.ucret).length >= UCRET_IL_SINIR ? ucretHref(x.ilSlug) : kursHref(x.ilSlug)}>{x.il}</a></th>
                         <td>{x.ders ? araligiYaz(x.ders) : "—"}</td>
                         <td>{x.kurs ? araligiYaz(x.kurs) : "—"}</td>
                         <td>{x.koc ? <a href={tipIlHref(TIP_BY_KEY.get("koc")!, x.ilSlug)}>{x.koc} koç</a> : "—"}</td>

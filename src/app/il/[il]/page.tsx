@@ -6,10 +6,12 @@ import { getIller, getKanallar, getKayitlar, vitrinSec, ilceSayim, tipSayim } fr
 import { kursHref, kursVerir } from "@/lib/kurs";
 import { PLATFORM_BY_KEY } from "@/lib/kanal";
 import { ilGiris, turOzeti, yerSss } from "@/lib/metin";
-import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, seoTitle, ilHref, ilceHref, kayitHref, listJsonLd, tipIlHref } from "@/lib/seo";
+import { breadcrumbJsonLd, de, faqJsonLd, metaDesc, ilkSigan, seoTitle, ilHref, ilceHref, kayitHref, listJsonLd, tipIlHref } from "@/lib/seo";
 import { OG, OG_IMAGE } from "@/lib/site";
 import { UCRET_PATH, araligiYaz, ucretNotlari } from "@/lib/ucret";
 import { IST_ANADOLU, multisport } from "@/lib/metin";
+import { COCUK_PATH, UCRETSIZ_PATH, cocukMu, ucretsizMi } from "@/lib/konu";
+import { UCRET_IL_SINIR, ucretHref } from "@/lib/ucret";
 import type { Kayit } from "@/lib/data";
 import { tipIndex } from "@/lib/tipler";
 
@@ -35,9 +37,9 @@ async function load(p: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load(params);
   if (!d) return { title: "Sayfa bulunamadı", robots: { index: false } };
-  const title = `${de(d.il.ad)} masa tenisi oynanacak yerler (${d.list.length})`;
+  const title = `${d.il.ad} masa tenisi: kurs, kulüp ve oynanacak yerler (${d.list.length})`;
   return {
-    title: seoTitle(title),
+    title: ilkSigan([title, `${d.il.ad} masa tenisi: kurs ve oynanacak yerler (${d.list.length})`, `${de(d.il.ad)} masa tenisi oynanacak yerler (${d.list.length})`]),
     description: metaDesc(`${de(d.il.ad)} masa tenisi oynanan ${d.list.length} yer ve koç: ${turOzeti(d.list, 4)}. İlçelere göre liste, ücretler ve harita.`),
     alternates: { canonical: ilHref(d.il.slug) },
     openGraph: { ...OG, url: ilHref(d.il.slug), title, images: [OG_IMAGE] },
@@ -93,17 +95,21 @@ export default async function IlPage({ params }: Props) {
       </div>
       <UcretOzeti il={il.ad} list={list} />
       <MultiSport il={il.ad} list={list} />
-      {kurs ? (
-        <p className="detail-note"><a href={kursHref(il.slug)}>{il.ad} masa tenisi kursu ve özel ders</a>: kurs, grup dersi ya da özel ders veren {kurs} kayıt tek sayfada.</p>
-      ) : null}
+      <h2>{il.ad}: kurs, ücret ve ücretsiz seçenekler</h2>
+      <LinkGrid items={[
+        ...(kurs ? [{ href: kursHref(il.slug), ad: `${il.ad} masa tenisi kursu ve özel ders`, n: kurs }] : []),
+        ...(list.filter((k) => k.ucret).length >= UCRET_IL_SINIR ? [{ href: ucretHref(il.slug), ad: `${il.ad} masa tenisi ücretleri`, n: list.filter((k) => k.ucret).length }] : []),
+        ...(list.some(ucretsizMi) ? [{ href: UCRETSIZ_PATH, ad: `Ücretsiz masa tenisi (${il.ad}: ${list.filter(ucretsizMi).length})` }] : []),
+        ...(list.some(cocukMu) ? [{ href: COCUK_PATH, ad: `Çocuklar için masa tenisi (${il.ad}: ${list.filter(cocukMu).length})` }] : []),
+      ]} />
       {ilceler.length ? (
         <>
           <h2>{il.ad} ilçeleri</h2>
           {il.slug === "istanbul" ? (
             <>
-              <h3 className="bolge-h">Avrupa Yakası</h3>
+              <h3 className="bolge-h"><a href={ilceHref(il.slug, "avrupa-yakasi")}>Avrupa Yakası</a></h3>
               <LinkGrid items={ilceler.filter((x) => !IST_ANADOLU.has(x.slug)).map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
-              <h3 className="bolge-h">Anadolu Yakası</h3>
+              <h3 className="bolge-h"><a href={ilceHref(il.slug, "anadolu-yakasi")}>Anadolu Yakası</a></h3>
               <LinkGrid items={ilceler.filter((x) => IST_ANADOLU.has(x.slug)).map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />
             </>
           ) : <LinkGrid items={ilceler.map((x) => ({ href: ilceHref(il.slug, x.slug), ad: x.ad, n: x.n }))} />}

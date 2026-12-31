@@ -1,6 +1,9 @@
 import type { Kayit } from "@/lib/data";
 
 export const UCRET_PATH = "/masa-tenisi-ucretleri";
+export const ucretHref = (ilSlug?: string) => (ilSlug ? `${UCRET_PATH}/${ilSlug}` : UCRET_PATH);
+/** İl ücret sayfası bu sayıdan az ücret notu olan kayıtla dizine eklenmez. */
+export const UCRET_IL_SINIR = 3;
 
 /** "a; b (x; y); c" -> ["a", "b (x; y)", "c"]: parantez içindeki noktalı virgülde bölmez. */
 export function noktaliBol(s: string): string[] {
