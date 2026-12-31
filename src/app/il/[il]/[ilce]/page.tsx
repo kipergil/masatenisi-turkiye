@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
@@ -73,6 +74,7 @@ export default async function IlcePage({ params }: Props) {
       view="liste"
       nav="iller"
       scope={{ il: il.slug, ilce: ilce.slug }}
+      ozet={<Ozet yer={yer} list={list} ilceler={!!bolge} />}
       vitrin={{ list: vitrinSec(list, ilce.slug), baslik: `${ilce.ad} bölgesinde öne çıkanlar`, yer: "ilce-vitrin" }}
       crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))}
       h1={bolge ? `${il.ad} ${bolge.ad} masa tenisi` : `${ilce.ad} masa tenisi (${il.ad})`}

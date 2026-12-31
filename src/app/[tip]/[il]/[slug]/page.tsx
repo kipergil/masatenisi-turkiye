@@ -1,4 +1,5 @@
 import { ReklamAlani } from "@/components/reklam";
+import { saatSpec } from "@/lib/saat";
 import { SponsorKart, SponsorProfil } from "@/components/sponsor";
 import { sahiplenilebilir, sahiplenYolu } from "@/lib/uyelik/sabitler";
 import { gunlukSira, sponsorUrl } from "@/lib/sponsor";
@@ -226,7 +227,7 @@ export default async function KayitPage({ params }: Props) {
                   <dl className="side-facts">
                     {k.adres ? <div><dt>Adres</dt><dd>{k.adres}</dd></div> : null}
                     {telefonlar.length ? <div><dt>Telefon</dt><dd>{telefonlar.map((x) => { const h = telHref(x); return <span className="side-line" key={x}>{h ? <a href={h}>{x}</a> : x}</span>; })}</dd></div> : null}
-                    {k.saatler ? <div><dt>Çalışma saatleri</dt><dd>{k.saatler}</dd></div> : null}
+                    {k.saatler ? <div><dt>Çalışma saatleri</dt><dd>{k.saatler}{saatSpec(k.saatler) ? <> <span className="acik-rozet" data-saat={JSON.stringify(saatSpec(k.saatler))} hidden /></> : null}</dd></div> : null}
                     {k.web ? <div><dt>Web</dt><dd><a href={webHref} target="_blank" rel={k.sponsor ? "noopener sponsored" : "noopener nofollow"}>{hostOf(k.web)}</a></dd></div> : null}
                     {email ? <div><dt>E-posta</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div> : null}
                     {k.instagram ? <div><dt>Instagram</dt><dd><a href={k.instagram} target="_blank" rel="noopener nofollow">@{k.instagram.replace(/\/$/, "").split("/").pop()}</a></dd></div> : null}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
@@ -76,6 +77,7 @@ export default async function TipIlPage({ params }: Props) {
       view="liste"
       nav={null}
       scope={{ tip: t.key, il: il.slug }}
+      ozet={<Ozet yer={il.ad} list={list} />}
       vitrin={{ list: vitrinSec(list, t.key + il.slug).length ? vitrinSec(list, t.key + il.slug) : vitrinSec(ilList, il.slug, 2), baslik: `${de(il.ad)} öne çıkanlar`, yer: "tur-il-vitrin" }}
       crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))}
       h1={title}

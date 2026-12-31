@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
@@ -66,6 +67,7 @@ export default async function IlPage({ params }: Props) {
       view="liste"
       nav="iller"
       scope={{ il: il.slug }}
+      ozet={<Ozet yer={il.ad} list={list} />}
       vitrin={{ list: vitrinSec(list, il.slug), baslik: `${de(il.ad)} öne çıkanlar`, yer: "il-vitrin" }}
       crumbs={[crumbs[0]!, crumbs[1]!, { name: il.ad }]}
       h1={`${de(il.ad)} masa tenisi oynanacak yerler`}

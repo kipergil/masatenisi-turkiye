@@ -60,3 +60,25 @@
     box.replaceChild(f, b);
   });
 })();
+
+// "Şu an açık / kapalı" rozeti: yapılandırılmış saatlerden, Türkiye saatine göre. Saat bilinmiyorsa gizli kalır.
+(function () {
+  var el = document.querySelector(".acik-rozet[data-saat]");
+  if (!el) return;
+  var spec; try { spec = JSON.parse(el.getAttribute("data-saat")); } catch (e) { return; }
+  var GUN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Istanbul", weekday: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+  var bugun = GUN.indexOf(p.weekday), dk = (+p.hour) * 60 + (+p.minute);
+  function d(s) { var a = s.split(":"); return (+a[0]) * 60 + (+a[1]); }
+  var acik = spec.some(function (s) {
+    var o = d(s.opens), c = d(s.closes); if (c === 0) c = 1440;
+    var gunler = s.dayOfWeek.map(function (g) { return GUN.indexOf(g); });
+    if (c > o) return gunler.indexOf(bugun) >= 0 && dk >= o && dk < c;
+    // Gece yarısını geçen saatler: bugün açılıştan sonra ya da dün açılıp bugün kapanmadan önce.
+    return (gunler.indexOf(bugun) >= 0 && dk >= o) || (gunler.indexOf((bugun + 6) % 7) >= 0 && dk < c);
+  });
+  el.textContent = acik ? "Şu an açık" : "Şu an kapalı";
+  el.className = "acik-rozet " + (acik ? "acik" : "kapali");
+  el.hidden = false;
+})();

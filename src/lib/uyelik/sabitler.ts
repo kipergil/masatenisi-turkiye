@@ -58,7 +58,7 @@ export const ALANLAR: Alan[] = [
   { alan: "email", etiket: "E-posta", tur: "eposta", max: 120 },
   { alan: "web", etiket: "Web sitesi", tur: "url", max: 300, ipucu: "https:// ile başlayan adres." },
   { alan: "instagram", etiket: "Instagram", tur: "url", max: 300, ipucu: "https://www.instagram.com/hesabiniz" },
-  { alan: "calisma_saatleri", etiket: "Çalışma saatleri", tur: "uzun", max: 400, ipucu: "Örn. Hafta içi 10:00–22:00; Cumartesi 10:00–18:00" },
+  { alan: "calisma_saatleri", etiket: "Çalışma saatleri", tur: "uzun", max: 400, ipucu: "Bu biçimde yazın: Pzt-Cum 10:00-22:00; Cmt-Paz 10:00-18:00 (her gün açıksa: Her gün 09:00-23:00)" },
   { alan: "hizmetler", etiket: "Hizmetler", tur: "uzun", max: 600, ipucu: "Masa kiralama, grup dersi, özel ders, turnuva… ; ile ayırın." },
   { alan: "koc_adlari", etiket: "Antrenörler", tur: "uzun", max: 400, ipucu: "Ders veren antrenörlerin adları.", tipler: ["kulup", "ozel_salon", "kafe_mekan"] },
   { alan: "ucret_bilgisi", etiket: "Ücretler", tur: "uzun", max: 600, ipucu: "Örn. Masa saati 300 TL; Özel ders 800 TL. ; ile ayırın." },

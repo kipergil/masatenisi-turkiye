@@ -857,3 +857,15 @@ a.opt[aria-current="page"] { font-weight: 700; }
 .side-sahip-h { font-weight: 800; margin: 0; }
 .side-sahip .detail-note { margin: 0; }
 .side-sahip .btn { justify-self: start; margin-left: 0; }
+
+/* Liste sayfalarının ilk ekranındaki kısa yanıt */
+.ozet { margin: 20px 0 4px; padding: 14px 18px; border: 1px solid var(--line, #e3ded3); border-left: 4px solid #17408b; border-radius: 10px; background: #fff; max-width: 60rem; }
+.ozet-p { margin: 0; line-height: 1.6; }
+.ozet-one { margin-top: 10px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.ozet-one-h { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #5a6275; }
+.ozet-one ol { margin: 0; padding-left: 1.2em; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.ozet-one li { padding-left: 2px; }
+@media (max-width: 600px) { .ozet { padding: 12px 14px; } .ozet-one ol { display: block; } .ozet-one li { margin: 4px 0; } }
+.acik-rozet { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .78rem; font-weight: 700; vertical-align: 1px; }
+.acik-rozet.acik { background: #e3f4e8; color: #17683a; }
+.acik-rozet.kapali { background: #f6e6e3; color: #9a2f1f; }

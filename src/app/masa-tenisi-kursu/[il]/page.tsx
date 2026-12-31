@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
@@ -65,6 +66,7 @@ export default async function KursIlPage({ params }: Props) {
       view="liste"
       nav={null}
       scope={{ il: il.slug, kapsam: "kurs" }}
+      ozet={<Ozet yer={`${il.ad} kurs ve özel ders`} list={list} />}
       crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))}
       h1={`${il.ad} masa tenisi kursu ve özel ders`}
       lead={list.length
