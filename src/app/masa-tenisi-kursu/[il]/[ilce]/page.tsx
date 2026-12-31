@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Ozet } from "@/components/ozet";
 import { notFound } from "next/navigation";
 import { Feed } from "@/components/feed";
 import { LinkGrid, Sss } from "@/components/sss";
@@ -73,6 +74,7 @@ export default async function KursIlcePage({ params }: Props) {
       view="liste"
       nav={null}
       scope={{ il: il.slug, ilce: ilce.slug, kapsam: "kurs" }}
+      ozet={<Ozet yer={`${yer} kurs ve özel ders`} list={list} ilceler={false} />}
       crumbs={crumbs.map((c, i) => (i === crumbs.length - 1 ? { name: c.name } : c))}
       h1={`${bolge ? `${il.ad} ${bolge.ad}` : ilce.ad} masa tenisi kursu ve özel ders`}
       lead={list.length

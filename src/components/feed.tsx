@@ -36,6 +36,8 @@ export interface FeedProps {
   children?: React.ReactNode;
   /** Uzun listelerin sunucudaki sayfaları: tarayıcıda app.js bunun yerine "daha fazla göster" koyar. */
   pager?: { current: number; total: number; href: (n: number) => string };
+  /** İlk ekrandaki kısa yanıt bloğu (Ozet). */
+  ozet?: import("react").ReactNode;
   /** Arama, süzgeç ve betik olmadan düz liste (2. ve sonraki sayfalar) */
   duz?: boolean;
 }
@@ -133,6 +135,7 @@ export function Feed(p: FeedProps) {
       }
       <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""} {...(REKLAM_ACIK && ADSENSE_SLOT.liste ? { "data-ad-client": ADSENSE_CLIENT, "data-ad-slot": ADSENSE_SLOT.liste } : {})}>
         <div className="wrap">
+          {p.ozet}
           {p.vitrin ? <Vitrin {...p.vitrin} /> : null}
           {p.intro ? <div className="intro" id="scope-intro">{p.intro}</div> : null}
           <div className="results-head">

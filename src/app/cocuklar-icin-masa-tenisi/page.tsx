@@ -68,6 +68,7 @@ export default async function CocukPage() {
         { href: KURS_PATH, ad: "Masa tenisi kursları ve özel ders" },
         { href: UCRETSIZ_PATH, ad: "Ücretsiz masa tenisi kursları" },
         { href: "/kulupler", ad: "Masa tenisi kulüpleri" },
+        { href: "/veteran-masa-tenisi", ad: "Veteran ve yetişkin masa tenisi" },
       ]} />
     </Feed>
   );
