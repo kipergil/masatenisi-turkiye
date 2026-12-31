@@ -3,6 +3,7 @@ import { ilceSayim } from "@/lib/data";
 import { liste, turOzeti } from "@/lib/metin";
 import { kayitHref, tipOf } from "@/lib/seo";
 import { araligiYaz, ucretNotlari } from "@/lib/ucret";
+import { tipIndex } from "@/lib/tipler";
 
 const OYNANIR = new Set(["ozel_salon", "kamu_tesisi", "kafe_mekan", "kulup"]);
 
@@ -38,11 +39,15 @@ export function Ozet({ yer, list, ilceler = true }: { yer: string; list: Kayit[]
       {one.length ? (
         <div className="ozet-one">
           <span className="ozet-one-h">Öne çıkanlar</span>
-          <ol>
-            {one.map((k) => (
-              <li key={k.slug}>
-                <a href={kayitHref(k)}>{k.ad}</a>
-                <span className="muted"> · {tipOf(k).ad}{k.ilce ? `, ${k.ilce}` : ""}{k.puan != null && k.yorum ? ` · ★ ${k.puan.toLocaleString("tr-TR")} (${k.yorum})` : ""}</span>
+          <ol className="ozet-kartlar">
+            {one.map((k, i) => (
+              <li key={k.slug} className={`cat-${tipIndex(k.tip)}`}>
+                <a href={kayitHref(k)}>
+                  <span className="ozet-sira" aria-hidden="true">{i + 1}</span>
+                  <b>{k.ad}</b>
+                  <span className="muted">{tipOf(k).ad}{k.ilce ? ` · ${k.ilce}` : ""}</span>
+                  {k.puan != null && k.yorum ? <em>★ {k.puan.toLocaleString("tr-TR")} · {k.yorum} yorum</em> : null}
+                </a>
               </li>
             ))}
           </ol>

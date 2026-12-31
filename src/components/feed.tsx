@@ -40,6 +40,8 @@ export interface FeedProps {
   ozet?: import("react").ReactNode;
   /** Arama, süzgeç ve betik olmadan düz liste (2. ve sonraki sayfalar) */
   duz?: boolean;
+  /** Sayfaya özel görünüm için main ve hero sınıfı (ör. "il-sayfa"). */
+  sayfa?: string;
 }
 
 function Pager({ current, total, href }: NonNullable<FeedProps["pager"]>) {
@@ -69,7 +71,7 @@ export function Feed(p: FeedProps) {
       <a className="skip-link" href="#results">Sonuçlara geç</a>
       <header className="site-header">
         <SiteNav active={p.nav} interactive />
-        <div className={`hero${p.kpis ? "" : " hero--compact"}`}>
+        <div className={`hero${p.kpis ? "" : " hero--compact"}${p.sayfa ? ` ${p.sayfa}-hero` : ""}`}>
           <div className="wrap hero-inner">
             {p.crumbs ? <Crumbs items={p.crumbs} /> : null}
             <h1 className="hero-title">{p.h1}</h1>
@@ -133,7 +135,7 @@ export function Feed(p: FeedProps) {
       </div>
 
       }
-      <main id="results" tabIndex={-1} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""} {...(REKLAM_ACIK && ADSENSE_SLOT.liste ? { "data-ad-client": ADSENSE_CLIENT, "data-ad-slot": ADSENSE_SLOT.liste } : {})}>
+      <main id="results" tabIndex={-1} className={p.sayfa} data-view={p.view} data-tip={scope.tip ?? ""} data-il={scope.il ?? ""} data-ilce={scope.ilce ?? ""} data-kapsam={scope.kapsam ?? ""} {...(REKLAM_ACIK && ADSENSE_SLOT.liste ? { "data-ad-client": ADSENSE_CLIENT, "data-ad-slot": ADSENSE_SLOT.liste } : {})}>
         <div className="wrap">
           {p.ozet}
           {p.vitrin ? <Vitrin {...p.vitrin} /> : null}
