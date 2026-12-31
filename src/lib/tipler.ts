@@ -42,7 +42,7 @@ export const TIPLER: Tip[] = [
     schema: "SportsOrganization",
   },
   {
-    key: "kafe_mekan", slug: "kafe-ve-mekanlar", ad: "Kafe / mekan", cogul: "Masa tenisi oynanan kafeler ve mekanlar", kucuk: "kafe ve mekan",
+    key: "kafe_mekan", slug: "kafe-ve-mekanlar", ad: "Kafe / mekan", cogul: "Masa tenisi olan kafeler ve mekanlar", kucuk: "kafe ve mekan",
     giris: "Arkadaşlarla gidip keyif için oynayabileceğiniz, masa tenisi masası bulunan kafeler, oyun salonları ve sosyal mekanlar.",
     schema: "EntertainmentBusiness",
   },
