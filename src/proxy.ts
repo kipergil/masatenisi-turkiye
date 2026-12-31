@@ -5,6 +5,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 export default clerkMiddleware();
 
 export const config = {
-  // Statik dosyalar, görseller ve veri dosyaları Clerk'ten geçmez.
-  matcher: ["/((?!_next|js/|img/|data/|og|.*\\..*).*)", "/(api|trpc)(.*)"],
+  // Yalnızca üyelik sayfaları (ve onların sunucu eylemleri) Clerk'ten geçer; herkese açık sayfalar
+  // önbellekten doğrudan sunulur, Clerk el sıkışması ve betiği olmadan.
+  matcher: ["/giris(.*)", "/uye-ol(.*)", "/sahiplen/(.*)", "/hesabim(.*)", "/yonetim(.*)", "/(api|trpc)(.*)"],
 };
