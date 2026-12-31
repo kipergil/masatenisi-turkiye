@@ -61,18 +61,76 @@ export function Crumbs({ items }: { items: { name: string; path?: string }[] }) 
   );
 }
 
+/** Alt menüde kısa tür adları. */
+const FOOT_TUR: Record<string, string> = {
+  ozel_salon: "Salonlar ve akademiler", kulup: "Kulüpler", koc: "Koçlar ve özel ders", kamu_tesisi: "Belediye ve kamu tesisleri",
+  federasyon: "İl temsilcilikleri", kafe_mekan: "Kafeler ve mekanlar", universite_okul: "Üniversite ve okullar", magaza: "Mağazalar",
+};
+
+const FOOT_ILLER: [string, string][] = [
+  ["istanbul", "İstanbul"], ["ankara", "Ankara"], ["izmir", "İzmir"], ["bursa", "Bursa"],
+  ["antalya", "Antalya"], ["eskisehir", "Eskişehir"], ["kocaeli", "Kocaeli"], ["konya", "Konya"],
+];
+
+function FootCol({ baslik, children }: { baslik: string; children: React.ReactNode }) {
+  return (
+    <nav className="foot-col" aria-label={baslik}>
+      <h2 className="foot-h">{baslik}</h2>
+      <ul>{children}</ul>
+    </nav>
+  );
+}
+
 export function SiteFooter({ children }: { children?: React.ReactNode }) {
   return (
     <footer className="site-foot">
       <div className="wrap">
-        <p>
-          {children ??
-            "Kayıtlar herkese açık kaynaklardan (federasyon ve belediye sayfaları, harita kayıtları, ilanlar) derlenir. Adres, telefon, saat ve ücretler değişmiş ya da hatalı olabilir; gitmeden önce kaynağından ya da arayarak doğrulayın."}
-        </p>
-        <p>
-          {TIPLER.map((t, i) => <span key={t.key}>{i ? " · " : ""}<a href={`/${t.slug}`}>{t.cogul}</a></span>)}
-        </p>
-        <p><a href="/masa-tenisi-kursu">Masa tenisi kursları ve özel ders</a> · <a href="/masa-tenisi-ucretleri">Masa tenisi ücretleri</a> · <a href="/ucretsiz-masa-tenisi">Ücretsiz masa tenisi</a> · <a href="/cocuklar-icin-masa-tenisi">Çocuklar için masa tenisi</a> · <a href="/veteran-masa-tenisi">Veteran ve yetişkin masa tenisi</a> · <a href="/iller">İl il masa tenisi</a> · <a href="/kanallar">YouTube, Instagram ve siteler</a> · <a href="/rehber">Masa tenisi rehberi</a> · <a href="/rehber/masa-tenisi-kurallari">Masa tenisi kuralları</a> · <a href="/rehber/masa-tenisi-lisansi-nasil-alinir">Lisans nasıl alınır</a> · <a href="/araclar">Diğer masa tenisi araçları</a> · <a href="https://kipergil.github.io/tools/" target="_blank" rel="noopener">Tüm araçlarım</a> · <a href="/hakkinda">Hakkında ve veri kaynakları</a> · <a href="/gizlilik">Gizlilik ve çerezler</a>{ILETISIM_EPOSTA ? <> · <a href="/reklam">Reklam ve sponsorluk</a></> : null}{REKLAM_ACIK ? <> · <button type="button" className="linkish" data-cerez-ac="1" hidden>Çerez tercihleri</button></> : null}</p>
+        <div className="foot-top">
+          <div className="foot-brand">
+            <a className="brand" href="/"><span className="brand-ball" aria-hidden="true" /><span className="brand-txt"><span className="brand-name">{SITE_NAME}</span><span className="brand-slogan">{SITE_SLOGAN}</span></span></a>
+            <p>Kulüpler, salonlar, kamu tesisleri, kafeler ve özel ders veren koçlar; 81 il, ilçe ilçe.</p>
+            <a className="foot-cta" href="/harita">Haritada keşfet →</a>
+          </div>
+          <div className="foot-cols">
+            <FootCol baslik="Keşfet">
+              {TIPLER.map((t) => <li key={t.key}><a href={`/${t.slug}`}>{FOOT_TUR[t.key] ?? t.cogul}</a></li>)}
+            </FootCol>
+            <FootCol baslik="Kurs ve ücretler">
+              <li><a href="/masa-tenisi-kursu">Kurslar ve özel ders</a></li>
+              <li><a href="/masa-tenisi-ucretleri">Masa tenisi ücretleri</a></li>
+              <li><a href="/ucretsiz-masa-tenisi">Ücretsiz masa tenisi</a></li>
+              <li><a href="/cocuklar-icin-masa-tenisi">Çocuklar için</a></li>
+              <li><a href="/veteran-masa-tenisi">Veteran ve yetişkinler</a></li>
+            </FootCol>
+            <FootCol baslik="Popüler iller">
+              {FOOT_ILLER.map(([slug, ad]) => <li key={slug}><a href={`/il/${slug}`}>{ad}</a></li>)}
+              <li><a href="/iller" className="foot-all">Tüm iller →</a></li>
+            </FootCol>
+            <FootCol baslik="Rehber">
+              <li><a href="/rehber">Tüm rehber yazıları</a></li>
+              <li><a href="/rehber/masa-tenisi-kurallari">Masa tenisi kuralları</a></li>
+              <li><a href="/rehber/masa-tenisi-lisansi-nasil-alinir">Lisans nasıl alınır</a></li>
+              <li><a href="/rehber/masa-tenisi-ligleri-ve-turnuvalar">Ligler ve turnuvalar</a></li>
+              <li><a href="/rehber/masa-tenisi-kulubu-nasil-kurulur">Kulüp nasıl kurulur</a></li>
+              <li><a href="/kanallar">YouTube, Instagram ve siteler</a></li>
+            </FootCol>
+          </div>
+        </div>
+        <div className="foot-bottom">
+          <p className="foot-note">
+            {children ??
+              "Kayıtlar herkese açık kaynaklardan (federasyon ve belediye sayfaları, harita kayıtları, ilanlar) derlenir. Adres, telefon, saat ve ücretler değişmiş ya da hatalı olabilir; gitmeden önce kaynağından ya da arayarak doğrulayın."}
+          </p>
+          <ul className="foot-legal">
+            <li><a href="/hakkinda">Hakkında ve veri kaynakları</a></li>
+            <li><a href="/gizlilik">Gizlilik ve çerezler</a></li>
+            {ILETISIM_EPOSTA ? <li><a href="/reklam">Reklam ve sponsorluk</a></li> : null}
+            <li><a href="/araclar">Diğer masa tenisi araçları</a></li>
+            <li><a href="https://kipergil.github.io/tools/" target="_blank" rel="noopener">Tüm araçlarım</a></li>
+            {REKLAM_ACIK ? <li><button type="button" className="linkish" data-cerez-ac="1" hidden>Çerez tercihleri</button></li> : null}
+          </ul>
+          <p className="foot-copy">© {new Date().getFullYear()} {SITE_NAME}</p>
+        </div>
       </div>
     </footer>
   );
