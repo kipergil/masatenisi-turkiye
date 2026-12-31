@@ -1,4 +1,5 @@
 import type { Il, Kayit } from "@/lib/data";
+import { saatSpec } from "@/lib/saat";
 import { OG_IMAGE, SITE_NAME, SITE_URL, abs, SITE_SLOGAN, ESKI_AD } from "@/lib/site";
 import { ETIKET_AD, TIP_BY_KEY, type Tip } from "@/lib/tipler";
 
@@ -159,6 +160,7 @@ export function kayitJsonLd(k: Kayit, pageUrl: string) {
     "@type": t.schema,
     address,
     ...(fiyat ? { priceRange: fiyat } : {}),
+    ...(saatSpec(k.saatler) ? { openingHoursSpecification: saatSpec(k.saatler) } : {}),
     ...(t.schema === "SportsClub" || t.schema === "SportsActivityLocation" || t.schema === "SportsOrganization" ? { sport: "Masa tenisi" } : {}),
     // Yalnızca adresten bulunan konumlar işaretlenir; il/ilçe merkezleri gerçek konum değildir.
     ...(k.hassasiyet === "adres" && k.lat != null && k.lng != null ? { geo: { "@type": "GeoCoordinates", latitude: k.lat, longitude: k.lng } } : {}),

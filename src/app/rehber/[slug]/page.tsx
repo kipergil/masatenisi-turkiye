@@ -36,7 +36,7 @@ async function ilgiliBaglantilar(slug: string): Promise<{ href: string; ad: stri
     lisansli: { href: "/?etiket=lisansli", ad: "Lisanslı sporcu yetiştiren yerler", n: say((k) => k.etiketler.includes("lisansli")) },
     magaza: { href: "/magazalar", ad: "Masa tenisi malzemesi satan mağazalar", n: say((k) => k.tip === "magaza") },
     kanal: { href: "/kanallar/youtube", ad: "Türkçe masa tenisi YouTube kanalları" },
-    kafe: { href: "/kafe-ve-mekanlar", ad: "Masa tenisi oynanan kafeler", n: say((k) => k.tip === "kafe_mekan") },
+    kafe: { href: "/kafe-ve-mekanlar", ad: "Masa tenisi olan kafeler", n: say((k) => k.tip === "kafe_mekan") },
     harita: { href: "/harita", ad: "Masa tenisi haritası" },
     iller: { href: "/iller", ad: "İl il masa tenisi" },
   };

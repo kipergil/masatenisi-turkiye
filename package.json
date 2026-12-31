@@ -10,7 +10,8 @@
     "directus:apply-schema": "tsx scripts/directus/apply-schema.ts",
     "directus:import": "tsx scripts/directus/import-data.ts",
     "directus:apply-crm": "tsx scripts/directus/apply-crm.ts",
-    "directus:apply-uyelik": "tsx scripts/directus/apply-uyelik.ts"
+    "directus:apply-uyelik": "tsx scripts/directus/apply-uyelik.ts",
+    "seo:yetim": "node scripts/seo/yetim-sayfalar.mjs"
   },
   "dependencies": {
     "@clerk/localizations": "^4.30.0",
